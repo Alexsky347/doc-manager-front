@@ -1,6 +1,6 @@
 import { keycloakService } from '@/services/keycloakService'
 import type { LoginCredentials } from '@/types/auth'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 interface AuthContextType {
   isAuthenticated: boolean
@@ -65,16 +65,19 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     localStorage.removeItem(REFRESH_TOKEN_KEY)
   }
 
+  const contextValue = useMemo(
+    () => ({
+      isAuthenticated: !!accessToken,
+      accessToken,
+      login,
+      logout,
+      isLoading,
+    }),
+    [accessToken, isLoading],
+  )
+
   return (
-    <AuthContext.Provider
-      value={{
-        isAuthenticated: !!accessToken,
-        accessToken,
-        login,
-        logout,
-        isLoading,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   )

@@ -10,12 +10,12 @@ import {
 } from '@/components/ui/alert-dialog'
 
 interface DeleteDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
-  title?: string
-  description?: string
-  isLoading?: boolean
+  readonly open: boolean
+  readonly onOpenChange: (open: boolean) => void
+  readonly onConfirm: () => void
+  readonly title?: string
+  readonly description?: string
+  readonly isLoading?: boolean
 }
 
 export function DeleteDialog({
@@ -25,7 +25,7 @@ export function DeleteDialog({
   title = 'Are you sure?',
   description = 'This action cannot be undone. This will permanently delete the image.',
   isLoading,
-}: DeleteDialogProps) {
+}: Readonly<DeleteDialogProps>) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -36,7 +36,7 @@ export function DeleteDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            onClick={(e) => {
+            onClick={(e: React.MouseEvent) => {
               e.preventDefault()
               onConfirm()
             }}

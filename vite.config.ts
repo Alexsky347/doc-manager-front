@@ -13,10 +13,21 @@ export default defineConfig({
   server: {
     proxy: {
       "/auth": {
-        target: "http://localhost:8090",
+        target: process.env.VITE_KEYCLOAK_SERVER || "http://localhost:8090",
         changeOrigin: true,
         secure: false,
         rewrite: (path) => path.replace(/^\/auth/, ""),
+      },
+      "/backend": {
+        target: process.env.VITE_ENVOY_PROXY || "http://localhost:8081",
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path.replace(/^\/backend/, ""),
+      },
+      "/file-uploads": {
+        target: process.env.VITE_FILE_SERVER || "http://localhost:9010",
+        changeOrigin: true,
+        secure: false,
       },
     },
   },

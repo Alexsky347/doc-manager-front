@@ -1,0 +1,3 @@
+onlyBuiltDependencies:
+  - '@bufbuild/buf'
+  - grpc-tools

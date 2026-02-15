@@ -1,5 +1,5 @@
 import { ProtectedRoute } from '@/components/ProtectedRoute'
-import Gallery from '@/pages/Gallery'
+import FileManager from '@/pages/FileManager'
 import Login from '@/pages/Login'
 import { Route, Routes } from 'react-router-dom'
 
@@ -11,7 +11,7 @@ function App() {
         path="/"
         element={
           <ProtectedRoute>
-            <Gallery />
+            <FileManager />
           </ProtectedRoute>
         }
       />
