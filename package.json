@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "envoy:up": "docker compose up -d envoy",
+    "envoy:down": "docker compose down",
+    "predev": "pnpm envoy:up",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

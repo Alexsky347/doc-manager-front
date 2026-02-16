@@ -71,6 +71,18 @@ export const fileApi = {
     return { success: response.success, message: response.message };
   },
 
+  renameFile: async (
+    uuid: string,
+    newFilename: string,
+  ): Promise<{ success: boolean; message: string }> => {
+    const client = getClient();
+    const response = await client.renameFile(
+      { uuid, newFilename },
+      { headers: getAuthHeaders() },
+    );
+    return { success: response.success, message: response.message };
+  },
+
   downloadFile: async (fileUrl: string, filename: string): Promise<void> => {
     const response = await fetch(fileUrl, {
       headers: getAuthHeaders(),
