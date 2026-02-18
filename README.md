@@ -1,6 +1,15 @@
 # Document Manager Frontend
 
-A modern file manager application built with React, TypeScript, and gRPC-web. Features file upload, download, deletion, and listing with Keycloak authentication.
+A modern file manager application built with React, TypeScript, and gRPC-web. Features file upload, download, deletion, listing and server-side search with Keycloak authentication.
+
+## Features
+
+- **Server-side search & filtering** — search by filename (backend applies the filter).
+- **Debounced search (300ms)** — reduces unnecessary requests while typing.
+- **Cursor-based pagination / Infinite scroll** — frontend passes the last file UUID (cursor) + limit; backend returns the next page and `has_more`.
+- **Accurate totals** — `GetFileCounts` RPC returns counts for `total`, `images`, and `documents` (supports search).
+- **Responsive UI** — mobile-first infinite scroll + "Load more" fallback for accessibility.
+- **Optimistic cache updates & cache invalidation** — counts and lists refresh after upload/delete/rename.
 
 ## Tech Stack
 
@@ -103,8 +112,27 @@ quarkus.grpc.server.enable-reflection-service=true
 **Important:** gRPC endpoints are at root path (not under `/api`). The service path will be:
 
 ```
-/com.drive.backend.grpc.file_info.FileService/MethodName
+/com.com.document.manager.backend.grpc.file_info.FileService/MethodName
 ```
+
+### API contract / server expectations (new)
+
+- ListUserFiles(request): should accept the following fields and return files + pagination info:
+  - `search` (string) — optional filename filter
+  - `filter` (string) — `all` | `images` | `documents`
+  - `last_uuid` (string) — cursor (UUID of the last file on previous page)
+  - `limit` (int32) — page size (frontend defaults to 20)
+  - Response must include `files` and `has_more` (bool).
+- GetFileCounts(request): accepts optional `search` and returns `{ total, images, documents }` counts.
+- Behavior: ListUserFiles must implement cursor-based pagination (return next results after `last_uuid`) and correctly set `has_more`.
+
+After you update or add proto definitions, regenerate client code used by the frontend:
+
+```bash
+buf generate
+```
+
+(Frontend expects the above RPCs and fields — add them if missing on the server.)
 
 ## Development Commands
 

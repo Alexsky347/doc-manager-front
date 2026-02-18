@@ -6,7 +6,7 @@
   "scripts": {
     "envoy:up": "docker compose up -d envoy",
     "envoy:down": "docker compose down",
-    "predev": "pnpm envoy:up",
+    "predev": "pnpm envoy:up && buf generate",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
