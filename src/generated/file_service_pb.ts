@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file file_service.proto.
  */
 export const file_file_service: GenFile = /*@__PURE__*/
-  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SIGNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvIjYKEUZpbGVVcGxvYWRSZXF1ZXN0EhAKCGZpbGVuYW1lGAEgASgJEg8KB2NvbnRlbnQYAiABKAkiNgoSRmlsZVVwbG9hZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSIhChFGaWxlRGVsZXRlUmVxdWVzdBIMCgR1dWlkGAEgASgJIjYKEUZpbGVSZW5hbWVSZXF1ZXN0EgwKBHV1aWQYASABKAkSEwoLbmV3RmlsZW5hbWUYAiABKAkiOQoVRmlsZU9wZXJhdGlvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSIoChRMaXN0VXNlckZpbGVzUmVxdWVzdBIQCgh1c2VybmFtZRgBIAEoCSJ2CghGaWxlSW5mbxITCgtvYmplY3RfbmFtZRgBIAEoCRIQCghmaWxlbmFtZRgCIAEoCRIMCgRzaXplGAMgASgDEhUKDWxhc3RfbW9kaWZpZWQYBCABKAMSEAoIZmlsZV91cmwYBSABKAkSDAoEdXVpZBgGIAEoCSJ0ChVMaXN0VXNlckZpbGVzUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEjkKBWZpbGVzGAMgAygLMiouY29tLmRyaXZlLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZUluZm8ygQQKC0ZpbGVTZXJ2aWNlEncKClVwbG9hZEZpbGUSMy5jb20uZHJpdmUuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlVXBsb2FkUmVxdWVzdBo0LmNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVVcGxvYWRSZXNwb25zZRJ6CgpEZWxldGVGaWxlEjMuY29tLmRyaXZlLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZURlbGV0ZVJlcXVlc3QaNy5jb20uZHJpdmUuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USegoKUmVuYW1lRmlsZRIzLmNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZW5hbWVSZXF1ZXN0GjcuY29tLmRyaXZlLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEoABCg1MaXN0VXNlckZpbGVzEjYuY29tLmRyaXZlLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTGlzdFVzZXJGaWxlc1JlcXVlc3QaNy5jb20uZHJpdmUuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5MaXN0VXNlckZpbGVzUmVzcG9uc2VCJQoSaW8ucXVhcmt1cy5leGFtcGxlQg1GaWxlSW5mb1Byb3RvUAFiBnByb3RvMw");
+  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SIGNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvIjYKEUZpbGVVcGxvYWRSZXF1ZXN0EhAKCGZpbGVuYW1lGAEgASgJEg8KB2NvbnRlbnQYAiABKAkiNgoSRmlsZVVwbG9hZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSIhChFGaWxlRGVsZXRlUmVxdWVzdBIMCgR1dWlkGAEgASgJIjYKEUZpbGVSZW5hbWVSZXF1ZXN0EgwKBHV1aWQYASABKAkSEwoLbmV3RmlsZW5hbWUYAiABKAkiOQoVRmlsZU9wZXJhdGlvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSJqChRMaXN0VXNlckZpbGVzUmVxdWVzdBIQCgh1c2VybmFtZRgBIAEoCRIOCgZzZWFyY2gYAiABKAkSDgoGZmlsdGVyGAMgASgJEhEKCWxhc3RfdXVpZBgEIAEoCRINCgVsaW1pdBgFIAEoBSJ2CghGaWxlSW5mbxITCgtvYmplY3RfbmFtZRgBIAEoCRIQCghmaWxlbmFtZRgCIAEoCRIMCgRzaXplGAMgASgDEhUKDWxhc3RfbW9kaWZpZWQYBCABKAMSEAoIZmlsZV91cmwYBSABKAkSDAoEdXVpZBgGIAEoCSKGAQoVTGlzdFVzZXJGaWxlc1Jlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCRI5CgVmaWxlcxgDIAMoCzIqLmNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVJbmZvEhAKCGhhc19tb3JlGAQgASgIIiYKFEdldEZpbGVDb3VudHNSZXF1ZXN0Eg4KBnNlYXJjaBgBIAEoCSJJChVHZXRGaWxlQ291bnRzUmVzcG9uc2USDQoFdG90YWwYASABKAUSDgoGaW1hZ2VzGAIgASgFEhEKCWRvY3VtZW50cxgDIAEoBTKEBQoLRmlsZVNlcnZpY2USdwoKVXBsb2FkRmlsZRIzLmNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVVcGxvYWRSZXF1ZXN0GjQuY29tLmRyaXZlLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVVwbG9hZFJlc3BvbnNlEnoKCkRlbGV0ZUZpbGUSMy5jb20uZHJpdmUuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlRGVsZXRlUmVxdWVzdBo3LmNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRJ6CgpSZW5hbWVGaWxlEjMuY29tLmRyaXZlLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlbmFtZVJlcXVlc3QaNy5jb20uZHJpdmUuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USgAEKDUxpc3RVc2VyRmlsZXMSNi5jb20uZHJpdmUuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5MaXN0VXNlckZpbGVzUmVxdWVzdBo3LmNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkxpc3RVc2VyRmlsZXNSZXNwb25zZRKAAQoNR2V0RmlsZUNvdW50cxI2LmNvbS5kcml2ZS5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkdldEZpbGVDb3VudHNSZXF1ZXN0GjcuY29tLmRyaXZlLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RmlsZUNvdW50c1Jlc3BvbnNlQiUKEmlvLnF1YXJrdXMuZXhhbXBsZUINRmlsZUluZm9Qcm90b1ABYgZwcm90bzM");
 
 /**
  * @generated from message com.drive.backend.grpc.file_info.FileUploadRequest
@@ -125,6 +125,32 @@ export type ListUserFilesRequest = Message<"com.drive.backend.grpc.file_info.Lis
    * @generated from field: string username = 1;
    */
   username: string;
+
+  /**
+   * @generated from field: string search = 2;
+   */
+  search: string;
+
+  /**
+   * "all", "images", "documents"
+   *
+   * @generated from field: string filter = 3;
+   */
+  filter: string;
+
+  /**
+   * Cursor for pagination - last UUID from previous page
+   *
+   * @generated from field: string last_uuid = 4;
+   */
+  lastUuid: string;
+
+  /**
+   * Number of items per page (default: 20)
+   *
+   * @generated from field: int32 limit = 5;
+   */
+  limit: number;
 };
 
 /**
@@ -194,6 +220,13 @@ export type ListUserFilesResponse = Message<"com.drive.backend.grpc.file_info.Li
    * @generated from field: repeated com.drive.backend.grpc.file_info.FileInfo files = 3;
    */
   files: FileInfo[];
+
+  /**
+   * Indicates if there are more files to load
+   *
+   * @generated from field: bool has_more = 4;
+   */
+  hasMore: boolean;
 };
 
 /**
@@ -202,6 +235,52 @@ export type ListUserFilesResponse = Message<"com.drive.backend.grpc.file_info.Li
  */
 export const ListUserFilesResponseSchema: GenMessage<ListUserFilesResponse> = /*@__PURE__*/
   messageDesc(file_file_service, 7);
+
+/**
+ * @generated from message com.drive.backend.grpc.file_info.GetFileCountsRequest
+ */
+export type GetFileCountsRequest = Message<"com.drive.backend.grpc.file_info.GetFileCountsRequest"> & {
+  /**
+   * Optional search filter
+   *
+   * @generated from field: string search = 1;
+   */
+  search: string;
+};
+
+/**
+ * Describes the message com.drive.backend.grpc.file_info.GetFileCountsRequest.
+ * Use `create(GetFileCountsRequestSchema)` to create a new message.
+ */
+export const GetFileCountsRequestSchema: GenMessage<GetFileCountsRequest> = /*@__PURE__*/
+  messageDesc(file_file_service, 8);
+
+/**
+ * @generated from message com.drive.backend.grpc.file_info.GetFileCountsResponse
+ */
+export type GetFileCountsResponse = Message<"com.drive.backend.grpc.file_info.GetFileCountsResponse"> & {
+  /**
+   * @generated from field: int32 total = 1;
+   */
+  total: number;
+
+  /**
+   * @generated from field: int32 images = 2;
+   */
+  images: number;
+
+  /**
+   * @generated from field: int32 documents = 3;
+   */
+  documents: number;
+};
+
+/**
+ * Describes the message com.drive.backend.grpc.file_info.GetFileCountsResponse.
+ * Use `create(GetFileCountsResponseSchema)` to create a new message.
+ */
+export const GetFileCountsResponseSchema: GenMessage<GetFileCountsResponse> = /*@__PURE__*/
+  messageDesc(file_file_service, 9);
 
 /**
  * @generated from service com.drive.backend.grpc.file_info.FileService
@@ -238,6 +317,14 @@ export const FileService: GenService<{
     methodKind: "unary";
     input: typeof ListUserFilesRequestSchema;
     output: typeof ListUserFilesResponseSchema;
+  },
+  /**
+   * @generated from rpc com.drive.backend.grpc.file_info.FileService.GetFileCounts
+   */
+  getFileCounts: {
+    methodKind: "unary";
+    input: typeof GetFileCountsRequestSchema;
+    output: typeof GetFileCountsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_file_service, 0);

@@ -3,11 +3,17 @@ import { FileCard } from "@/components/FileCard";
 import { FileUpload } from "@/components/FileUpload";
 import { RenameDialog } from "@/components/RenameDialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { fileApi } from "@/services/fileService";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Image as ImageIcon, LogOut, Upload } from "lucide-react";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileText, Image as ImageIcon, Loader2, LogOut, Search, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+
+const ALL = "all";
+const IMAGES = "images";
+const DOCUMENTS = "documents";
+
 
 const useIsMobile = () => {
   const [isMobile, setIsMobile] = useState(false);
@@ -56,7 +62,7 @@ const useScrollDirection = () => {
   return showHeader;
 };
 
-type FileFilter = "all" | "images" | "documents";
+type FileFilter = typeof ALL | typeof IMAGES | typeof DOCUMENTS;
 
 export default function FileManager() {
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -64,22 +70,79 @@ export default function FileManager() {
   const [deletingFileUuid, setDeletingFileUuid] = useState<string | null>(null);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [renamingFile, setRenamingFile] = useState<{ uuid: string; filename: string } | null>(null);
-  const [fileFilter, setFileFilter] = useState<FileFilter>("all");
+  const [fileFilter, setFileFilter] = useState<FileFilter>(ALL);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMobile = useIsMobile();
   const showHeader = useScrollDirection();
   const queryClient = useQueryClient();
   const { logout } = useAuth();
 
-  const { data: files = [], isLoading } = useQuery({
-    queryKey: ["files"],
-    queryFn: fileApi.listFiles,
+  // Debounce search query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["files", debouncedSearchQuery, fileFilter],
+    queryFn: ({ pageParam }) =>
+      fileApi.listFiles({
+        search: debouncedSearchQuery,
+        filter: fileFilter,
+        lastUuid: pageParam,
+        limit: 20,
+      }),
+    getNextPageParam: (lastPage) => {
+      if (!lastPage.hasMore || lastPage.files.length === 0) return undefined;
+      return lastPage.files.at(-1)?.uuid;
+    },
+    initialPageParam: "",
   });
+
+  // Flatten all pages into a single array
+  const files = data?.pages.flatMap((page) => page.files) ?? [];
+
+  // Fetch file counts
+  const { data: counts } = useQuery({
+    queryKey: ["file-counts", debouncedSearchQuery],
+    queryFn: () => fileApi.getFileCounts(debouncedSearchQuery),
+  });
+
+  // Auto-load more on scroll (optional enhancement)
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!hasNextPage || isFetchingNextPage) return;
+      
+      const scrollTop = window.scrollY;
+      const windowHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      
+      // Trigger when user is 500px from bottom
+      if (scrollTop + windowHeight >= docHeight - 500) {
+        fetchNextPage();
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const uploadMutation = useMutation({
     mutationFn: fileApi.uploadFile,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["files"] });
+      queryClient.invalidateQueries({ queryKey: ["file-counts"] });
     },
   });
 
@@ -87,6 +150,7 @@ export default function FileManager() {
     mutationFn: fileApi.deleteFile,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["files"] });
+      queryClient.invalidateQueries({ queryKey: ["file-counts"] });
       setDeleteDialogOpen(false);
       setDeletingFileUuid(null);
     },
@@ -97,6 +161,7 @@ export default function FileManager() {
       fileApi.renameFile(uuid, newFilename),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["files"] });
+      queryClient.invalidateQueries({ queryKey: ["file-counts"] });
       setRenameDialogOpen(false);
       setRenamingFile(null);
     },
@@ -156,23 +221,6 @@ export default function FileManager() {
     }
   };
 
-  const isImageFile = (filename: string): boolean => {
-    const ext = filename.split(".").pop()?.toLowerCase();
-    return ["jpg", "jpeg", "png", "gif", "svg", "webp", "bmp"].includes(ext || "");
-  };
-
-  const isDocumentFile = (filename: string): boolean => {
-    const ext = filename.split(".").pop()?.toLowerCase();
-    return ["pdf", "doc", "docx", "txt", "xls", "xlsx", "ppt", "pptx"].includes(ext || "");
-  };
-
-  const filteredFiles = files.filter((file) => {
-    if (fileFilter === "all") return true;
-    if (fileFilter === "images") return isImageFile(file.filename);
-    if (fileFilter === "documents") return isDocumentFile(file.filename);
-    return true;
-  });
-
   const renderContent = () => {
     if (isLoading) {
       return (
@@ -196,11 +244,12 @@ export default function FileManager() {
       );
     }
 
-    if (filteredFiles.length === 0) {
+    if (files.length === 0 && (searchQuery || fileFilter !== ALL)) {
       return (
         <div className="text-center py-20">
           <p className="text-muted-foreground text-lg">
-            No {fileFilter === "all" ? "" : fileFilter} found
+            No {fileFilter === ALL ? "files" : fileFilter} found
+            {searchQuery && ` matching "${searchQuery}"`}
           </p>
         </div>
       );
@@ -208,7 +257,7 @@ export default function FileManager() {
 
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {filteredFiles.map((file) => (
+        {files.map((file) => (
           <FileCard
             key={file.uuid}
             file={file}
@@ -256,33 +305,65 @@ export default function FileManager() {
       {/* Main Content */}
       <div className="container mx-auto px-4 py-8 max-w-full lg:max-w-[80%]">
 
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative max-w-2xl mx-auto">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <Input
+              type="text"
+              placeholder="Search files by name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 pr-10 h-11 text-base"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Clear search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          {searchQuery && (
+            <p className="text-sm text-muted-foreground text-center mt-2">
+              {debouncedSearchQuery === searchQuery ? (
+                <>{files.length} result{files.length === 1 ? '' : 's'} for "{searchQuery}"</>
+              ) : (
+                <>Searching for "{searchQuery}"...</>
+              )}
+            </p>
+          )}
+        </div>
+
         {/* Filter buttons */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
           <Button
-            variant={fileFilter === "all" ? "default" : "outline"}
-            onClick={() => setFileFilter("all")}
+            variant={fileFilter === ALL ? "default" : "outline"}
+            onClick={() => setFileFilter(ALL)}
             size="sm"
             className="whitespace-nowrap"
           >
-            All Files ({files.length})
+            All Files {counts && `(${counts.total})`}
           </Button>
           <Button
-            variant={fileFilter === "images" ? "default" : "outline"}
-            onClick={() => setFileFilter("images")}
+            variant={fileFilter === IMAGES ? "default" : "outline"}
+            onClick={() => setFileFilter(IMAGES)}
             size="sm"
             className="whitespace-nowrap"
           >
             <ImageIcon className="mr-2 h-4 w-4" />
-            Images ({files.filter((f) => isImageFile(f.filename)).length})
+            Images {counts && `(${counts.images})`}
           </Button>
           <Button
-            variant={fileFilter === "documents" ? "default" : "outline"}
-            onClick={() => setFileFilter("documents")}
+            variant={fileFilter === DOCUMENTS ? "default" : "outline"}
+            onClick={() => setFileFilter(DOCUMENTS)}
             size="sm"
             className="whitespace-nowrap"
           >
             <FileText className="mr-2 h-4 w-4" />
-            Documents ({files.filter((f) => isDocumentFile(f.filename)).length})
+            Documents {counts && `(${counts.documents})`}
           </Button>
         </div>
 
@@ -312,6 +393,33 @@ export default function FileManager() {
         )}
 
         {renderContent()}
+
+        {/* Load More Button / Infinite Scroll Trigger */}
+        {hasNextPage && (
+          <div className="flex justify-center mt-8 mb-4">
+            <Button
+              onClick={() => fetchNextPage()}
+              disabled={isFetchingNextPage}
+              size="lg"
+              variant="outline"
+            >
+              {isFetchingNextPage ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Loading more...
+                </>
+              ) : (
+                "Load More Files"
+              )}
+            </Button>
+          </div>
+        )}
+
+        {isFetchingNextPage && !hasNextPage && (
+          <div className="flex justify-center mt-8 mb-4">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        )}
       </div>
 
       <DeleteDialog

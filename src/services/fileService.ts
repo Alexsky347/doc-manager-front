@@ -18,14 +18,26 @@ const getAuthHeaders = (): HeadersInit => {
 };
 
 export const fileApi = {
-  listFiles: async (): Promise<FileData[]> => {
+  listFiles: async (
+    params: {
+      search?: string;
+      filter?: string;
+      lastUuid?: string;
+      limit?: number;
+    } = {},
+  ): Promise<{ files: FileData[]; hasMore: boolean }> => {
     const client = getClient();
     const response = await client.listUserFiles(
-      {},
+      {
+        search: params.search || "",
+        filter: params.filter || "all",
+        lastUuid: params.lastUuid || "",
+        limit: params.limit || 20,
+      },
       { headers: getAuthHeaders() },
     );
 
-    return response.files.map((f) => ({
+    const files = response.files.map((f) => ({
       uuid: f.uuid,
       filename: f.filename,
       object_name: f.objectName,
@@ -36,6 +48,27 @@ export const fileApi = {
         "",
       ),
     }));
+
+    return {
+      files,
+      hasMore: response.hasMore,
+    };
+  },
+
+  getFileCounts: async (
+    search?: string,
+  ): Promise<{ total: number; images: number; documents: number }> => {
+    const client = getClient();
+    const response = await client.getFileCounts(
+      { search: search || "" },
+      { headers: getAuthHeaders() },
+    );
+
+    return {
+      total: response.total,
+      images: response.images,
+      documents: response.documents,
+    };
   },
 
   uploadFile: async (file: File): Promise<FileData> => {
@@ -55,7 +88,7 @@ export const fileApi = {
       filename: file.name,
       object_name: "",
       size: file.size,
-      last_modified: Date.now().toString(),
+      last_modified: Date.now(),
       file_url: "",
     };
   },
