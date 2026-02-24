@@ -1,6 +1,5 @@
+import React, { useCallback, useState } from "react";
 import { Upload } from "lucide-react";
-import type React from "react";
-import { useCallback, useState } from "react";
 import { Button } from "./ui/button";
 
 interface FileUploadProps {
@@ -36,7 +35,9 @@ export function FileUpload({ onFilesSelected, disabled }: Readonly<FileUploadPro
       e.stopPropagation();
       setIsDragging(false);
 
-      if (disabled) return;
+      if (disabled) {
+        return;
+      }
 
       const files = Array.from(e.dataTransfer.files);
       if (files.length > 0) {

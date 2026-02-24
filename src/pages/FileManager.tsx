@@ -4,7 +4,7 @@ import { FileUpload } from "@/components/FileUpload";
 import { RenameDialog } from "@/components/RenameDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/useAuth";
 import { fileApi } from "@/services/fileService";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Image as ImageIcon, Loader2, LogOut, Search, Upload, X } from "lucide-react";
@@ -104,7 +104,9 @@ export default function FileManager() {
         limit: 20,
       }),
     getNextPageParam: (lastPage) => {
-      if (!lastPage.hasMore || lastPage.files.length === 0) return undefined;
+      if (!lastPage.hasMore || lastPage.files.length === 0) {
+        return undefined;
+      }
       return lastPage.files.at(-1)?.uuid;
     },
     initialPageParam: "",
@@ -122,7 +124,9 @@ export default function FileManager() {
   // Auto-load more on scroll (optional enhancement)
   useEffect(() => {
     const handleScroll = () => {
-      if (!hasNextPage || isFetchingNextPage) return;
+      if (!hasNextPage || isFetchingNextPage) {
+        return;
+      }
       
       const scrollTop = window.scrollY;
       const windowHeight = window.innerHeight;
