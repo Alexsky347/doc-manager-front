@@ -1,6 +1,6 @@
 # Document Manager Frontend
 
-A modern file manager application built with React, TypeScript, and gRPC-web. Features file upload, download, deletion, listing and server-side search with Keycloak authentication.
+A modern file manager application built with React, TypeScript, and gRPC-web. Features file upload, download, deletion, listing and server-side search with Keycloak authentication
 
 ## Features
 
