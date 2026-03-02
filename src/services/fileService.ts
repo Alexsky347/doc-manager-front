@@ -117,9 +117,9 @@ export const fileApi = {
   },
 
   downloadFile: async (fileUrl: string, filename: string): Promise<void> => {
-    const response = await fetch(fileUrl, {
-      headers: getAuthHeaders(),
-    });
+    // Pre-signed URLs are self-authenticating — no Authorization header needed.
+    // Sending one causes RustFS/S3 to return InvalidRequest.
+    const response = await fetch(fileUrl);
 
     if (!response.ok) {
       throw new Error(`Failed to download file: ${response.statusText}`);

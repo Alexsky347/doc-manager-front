@@ -32,7 +32,7 @@ export function FileCard({
         <div className="aspect-video bg-gray-100 rounded-md flex items-center justify-center mb-3 overflow-hidden">
           {isImage ? (
             <img
-              src={`${file.file_url}?t=${file.last_modified}`}
+              src={file.file_url}
               alt={file.filename}
               className="w-full h-full object-cover"
               loading="lazy"
