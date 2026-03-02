@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "envoy:up": "docker compose up -d envoy",
-    "envoy:down": "docker compose down",
+    "envoy:up": "docker compose -f docker/dev/docker-compose.envoy.yml up -d envoy",
+    "envoy:down": "docker compose -f docker/dev/docker-compose.envoy.yml down",
     "predev": "pnpm envoy:up && buf generate",
     "dev": "vite",
     "build": "tsc -b && vite build",
