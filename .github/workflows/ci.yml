@@ -59,7 +59,7 @@ jobs:
           VITE_FILE_SERVER: ${{ secrets.VITE_FILE_SERVER }}
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
