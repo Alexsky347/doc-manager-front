@@ -47,7 +47,7 @@ In `doc-manager-back`:
 ./gradlew quarkusDev
 ```
 
-Log in with the `demo` user (password: `DEMO_USER_PASSWORD` in the backend `.env`).
+Sign in with the `demo` user (password: `DEMO_USER_PASSWORD` in the backend `.env`).
 
 ### 3. Generate Proto Code (if proto files change)
 
@@ -65,7 +65,7 @@ The app will be available at `http://localhost:5173`
 
 ### Container image
 
-`docker/Dockerfile` builds the app and serves it with nginx, which also proxies `/auth` (Keycloak), `/backend` (Envoy) and `/file-uploads` (RustFS). Upstreams are set at runtime with `KEYCLOAK_UPSTREAM`, `ENVOY_UPSTREAM` and `STORAGE_UPSTREAM`. The whole stack runs with `./dev.sh full` in `doc-manager-back`.
+`docker/Dockerfile` builds the app and serves it with nginx, which also proxies `/backend` (Envoy) and `/file-uploads` (RustFS). Upstreams are set at runtime with `ENVOY_UPSTREAM` and `STORAGE_UPSTREAM`; the Keycloak address is a build argument (`VITE_KEYCLOAK_URL`). The whole stack runs with `./dev.sh full` in `doc-manager-back`.
 
 ## Architecture
 
@@ -86,10 +86,14 @@ Browser → Vite Dev Server (5173) → Envoy Proxy (8081) → Quarkus Backend (8
 
 ### Authentication
 
-Uses Keycloak with Bearer token authentication. Tokens are stored in localStorage:
+Keycloak, Authorization Code flow with PKCE, through the official `keycloak-js` adapter (`src/lib/keycloak.ts`):
 
-- `auth_access_token`
-- `auth_refresh_token`
+- Sign-in happens on Keycloak's page (`login-required`): the app never handles passwords, and the `doc-manager-front` client is public (no secret).
+- Tokens stay in memory, not in `localStorage`.
+- The access token is refreshed before it expires and before every gRPC call (Connect interceptor in `src/services/fileService.ts`); a call still rejected as unauthenticated sends the user back to the sign-in page.
+- Logout ends the Keycloak session.
+
+The browser talks to Keycloak directly: `VITE_KEYCLOAK_URL` must be its public address, and it is added to the Content Security Policy at build time.
 
 ## Backend Requirements
 
@@ -164,9 +168,9 @@ pnpm lint
 
 ### Authentication issues
 
-- Verify Keycloak is running on port 8090
-- Check token in localStorage
-- Ensure backend CORS is enabled
+- Verify Keycloak is reachable from the browser at `VITE_KEYCLOAK_URL` (port 8090 locally)
+- "Invalid redirect uri": add the app URL to the `doc-manager-front` client's redirect URIs in Keycloak
+- Signed out after a few minutes: the Keycloak session (SSO Session Idle) has expired, the access token itself is refreshed automatically
 
 ## License
 

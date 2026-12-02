@@ -12,12 +12,6 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/auth": {
-        target: process.env.VITE_KEYCLOAK_SERVER || "http://localhost:8090",
-        changeOrigin: true,
-        secure: false,
-        rewrite: (path) => path.replace(/^\/auth/, ""),
-      },
       "/backend": {
         target: process.env.VITE_ENVOY_PROXY || "http://localhost:8081",
         changeOrigin: true,

@@ -1,5 +1,4 @@
-import { keycloakService } from "@/services/keycloakService";
-import type { LoginCredentials } from "@/types/auth";
+import { initKeycloak, keycloak, MIN_TOKEN_VALIDITY } from "@/lib/keycloak";
 import {
   useCallback,
   useEffect,
@@ -9,71 +8,38 @@ import {
 } from "react";
 import { AuthContext } from "./AuthContext";
 
-
-
-
-// Security: Tokens are stored in localStorage for persistence.
-// Additional XSS protection is provided via Content Security Policy (CSP) headers.
-// For maximum security in production, consider using httpOnly cookies via a backend proxy.
-const TOKEN_KEY = "auth_access_token";
-const REFRESH_TOKEN_KEY = "auth_refresh_token";
-
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [refreshToken, setRefreshToken] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [username, setUsername] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Load tokens from localStorage on mount
-    const storedToken = localStorage.getItem(TOKEN_KEY);
-    const storedRefreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+    // Refresh ahead of expiry, so that an idle tab still has a valid token
+    keycloak.onTokenExpired = () => {
+      keycloak.updateToken(MIN_TOKEN_VALIDITY).catch(() => keycloak.login());
+    };
+    keycloak.onAuthLogout = () => setIsAuthenticated(false);
 
-    if (storedToken) {
-      setAccessToken(storedToken);
-    }
-    if (storedRefreshToken) {
-      setRefreshToken(storedRefreshToken);
-    }
-
-    setIsLoading(false);
-  }, []);
-
-  const login = useCallback(async (credentials: LoginCredentials) => {
-    const tokens = await keycloakService.login(credentials);
-
-    setAccessToken(tokens.accessToken);
-    localStorage.setItem(TOKEN_KEY, tokens.accessToken);
-
-    if (tokens.refreshToken) {
-      setRefreshToken(tokens.refreshToken);
-      localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken);
-    }
+    initKeycloak()
+      .then((authenticated) => {
+        setIsAuthenticated(authenticated);
+        setUsername(
+          (keycloak.tokenParsed?.preferred_username as string | undefined) ??
+            null,
+        );
+      })
+      .catch((error: unknown) => console.error("Keycloak init failed", error))
+      .finally(() => setIsLoading(false));
   }, []);
 
   const logout = useCallback(async () => {
-    if (refreshToken) {
-      try {
-        await keycloakService.logout(refreshToken);
-      } catch (error) {
-        console.error("Logout error:", error);
-      }
-    }
-
-    setAccessToken(null);
-    setRefreshToken(null);
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-  }, [refreshToken]);
+    // Ends the Keycloak session too, then comes back to the app (login page)
+    await keycloak.logout({ redirectUri: globalThis.location.origin });
+  }, []);
 
   const contextValue = useMemo(
-    () => ({
-      isAuthenticated: !!accessToken,
-      accessToken,
-      login,
-      logout,
-      isLoading,
-    }),
-    [accessToken, isLoading, login, logout],
+    () => ({ isAuthenticated, username, logout, isLoading }),
+    [isAuthenticated, username, isLoading, logout],
   );
 
   return (
