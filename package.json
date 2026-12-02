@@ -3,10 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@10.29.3",
   "scripts": {
-    "envoy:up": "docker compose -f docker/dev/docker-compose.envoy.yml up -d envoy",
-    "envoy:down": "docker compose -f docker/dev/docker-compose.envoy.yml down",
-    "predev": "pnpm envoy:up && buf generate",
+    "predev": "buf generate",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
