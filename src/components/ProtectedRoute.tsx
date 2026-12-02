@@ -1,6 +1,7 @@
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/useAuth'
+import { keycloak } from '@/lib/keycloak'
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
 
 interface ProtectedRouteProps {
   children: ReactNode
@@ -8,7 +9,6 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children }: Readonly<ProtectedRouteProps>) {
   const { isAuthenticated, isLoading } = useAuth()
-  const location = useLocation()
 
   if (isLoading) {
     return (
@@ -18,8 +18,15 @@ export function ProtectedRoute({ children }: Readonly<ProtectedRouteProps>) {
     )
   }
 
+  // Normally unreachable: init redirects to Keycloak when there is no session.
+  // Shown when Keycloak could not be reached.
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+        <p className="text-gray-600">Authentication service unavailable.</p>
+        <Button onClick={() => keycloak.login()}>Sign in</Button>
+      </div>
+    )
   }
 
   return <>{children}</>
