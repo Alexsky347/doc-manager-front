@@ -1,11 +1,32 @@
 import { FileService } from "@/generated/file_service_pb";
 import type { FileData } from "@/types/file";
-import { createClient } from "@connectrpc/connect";
+import { getValidToken, keycloak } from "@/lib/keycloak";
+import {
+  Code,
+  ConnectError,
+  createClient,
+  type Interceptor,
+} from "@connectrpc/connect";
 import { createGrpcWebTransport } from "@connectrpc/connect-web";
+
+// Every call carries a fresh access token; a call rejected as unauthenticated
+// anyway (session revoked in Keycloak) sends the user back to the login page.
+const authInterceptor: Interceptor = (next) => async (request) => {
+  request.header.set("Authorization", `Bearer ${await getValidToken()}`);
+  try {
+    return await next(request);
+  } catch (error) {
+    if (ConnectError.from(error).code === Code.Unauthenticated) {
+      await keycloak.login();
+    }
+    throw error;
+  }
+};
 
 const transport = createGrpcWebTransport({
   baseUrl: "/backend",
   useBinaryFormat: true,
+  interceptors: [authInterceptor],
 });
 
 const getClient = () => createClient(FileService, transport);
@@ -17,13 +38,6 @@ const getClient = () => createClient(FileService, transport);
 const toSameOrigin = (url: string): string => {
   const parsed = new URL(url, globalThis.location.origin);
   return parsed.pathname + parsed.search;
-};
-
-const getAuthHeaders = (): HeadersInit => {
-  const token = localStorage.getItem("auth_access_token");
-  return {
-    ...(token && { Authorization: `Bearer ${token}` }),
-  };
 };
 
 export const fileApi = {
@@ -43,7 +57,6 @@ export const fileApi = {
         lastUuid: params.lastUuid || "",
         limit: params.limit || 20,
       },
-      { headers: getAuthHeaders() },
     );
 
     const files = response.files.map((f) => ({
@@ -67,7 +80,6 @@ export const fileApi = {
     const client = getClient();
     const response = await client.getFileCounts(
       { search: search || "" },
-      { headers: getAuthHeaders() },
     );
 
     return {
@@ -86,7 +98,6 @@ export const fileApi = {
         size: BigInt(file.size),
         contentType: file.type || "application/octet-stream",
       },
-      { headers: getAuthHeaders() },
     );
 
     if (!ticket.success) {
@@ -121,7 +132,6 @@ export const fileApi = {
     const client = getClient();
     const response = await client.deleteFile(
       { uuid },
-      { headers: getAuthHeaders() },
     );
     return { success: response.success, message: response.message };
   },
@@ -133,7 +143,6 @@ export const fileApi = {
     const client = getClient();
     const response = await client.renameFile(
       { uuid, newFilename },
-      { headers: getAuthHeaders() },
     );
     return { success: response.success, message: response.message };
   },
@@ -142,7 +151,6 @@ export const fileApi = {
     const client = getClient();
     const response = await client.getDownloadUrl(
       { uuid, inline: false },
-      { headers: getAuthHeaders() },
     );
 
     if (!response.success) {

@@ -1,10 +1,8 @@
-import type { LoginCredentials } from "@/types/auth";
 import { createContext } from "react";
 
 interface AuthContextType {
   isAuthenticated: boolean;
-  accessToken: string | null;
-  login: (credentials: LoginCredentials) => Promise<void>;
+  username: string | null;
   logout: () => Promise<void>;
   isLoading: boolean;
 }
