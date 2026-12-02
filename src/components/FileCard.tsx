@@ -1,6 +1,6 @@
 import { formatDate, formatFileSize, getFileIcon, isImageFile } from "@/services/fileService";
 import type { FileData } from "@/types/file";
-import { Download, Pencil, Trash2 } from "lucide-react";
+import { Download, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 
@@ -10,6 +10,8 @@ interface FileCardProps {
   readonly onDownload: (uuid: string) => void;
   readonly onPreview: (file: FileData) => void;
   readonly onRename: (uuid: string, currentFilename: string) => void;
+  readonly onRestore: (uuid: string) => void;
+  readonly onPurge: (uuid: string) => void;
   readonly isDeleting?: boolean;
 }
 
@@ -19,9 +21,12 @@ export function FileCard({
   onDownload,
   onPreview,
   onRename,
+  onRestore,
+  onPurge,
   isDeleting,
 }: Readonly<FileCardProps>) {
   const isImage = isImageFile(file.filename);
+  const inTrash = file.deleted_at > 0;
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
@@ -61,32 +66,59 @@ export function FileCard({
           <p>
             <span className="font-medium">Modified:</span> {formatDate(file.last_modified)}
           </p>
+          {inTrash && (
+            <p>
+              <span className="font-medium">Deleted:</span> {formatDate(file.deleted_at)}
+            </p>
+          )}
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onDownload(file.uuid)}
-          title="Download"
-        >
-          <Download className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onRename(file.uuid, file.filename)}
-        >
-          <Pencil className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="destructive"
-          size="sm"
-          onClick={() => onDelete(file.uuid)}
-          disabled={isDeleting}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        {inTrash ? (
+          <>
+            <Button variant="outline" size="sm" onClick={() => onRestore(file.uuid)} title="Restore">
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Restore
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => onPurge(file.uuid)}
+              disabled={isDeleting}
+              title="Delete for good"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onDownload(file.uuid)}
+              title="Download"
+            >
+              <Download className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onRename(file.uuid, file.filename)}
+              title="Rename"
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => onDelete(file.uuid)}
+              disabled={isDeleting}
+              title="Move to the trash"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </>
+        )}
       </CardFooter>
     </Card>
   );

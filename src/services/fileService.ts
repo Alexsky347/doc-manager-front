@@ -47,6 +47,7 @@ export const fileApi = {
       filter?: string;
       lastUuid?: string;
       limit?: number;
+      trash?: boolean;
     } = {},
   ): Promise<{ files: FileData[]; hasMore: boolean }> => {
     const client = getClient();
@@ -56,6 +57,7 @@ export const fileApi = {
         filter: params.filter || "all",
         lastUuid: params.lastUuid || "",
         limit: params.limit || 20,
+        trash: params.trash ?? false,
       },
     );
 
@@ -66,6 +68,7 @@ export const fileApi = {
       size: Number(f.size),
       last_modified: Number(f.lastModified),
       file_url: toSameOrigin(f.fileUrl),
+      deleted_at: Number(f.deletedAt),
     }));
 
     return {
@@ -76,7 +79,7 @@ export const fileApi = {
 
   getFileCounts: async (
     search?: string,
-  ): Promise<{ total: number; images: number; documents: number }> => {
+  ): Promise<{ total: number; images: number; documents: number; trash: number }> => {
     const client = getClient();
     const response = await client.getFileCounts(
       { search: search || "" },
@@ -86,6 +89,7 @@ export const fileApi = {
       total: response.total,
       images: response.images,
       documents: response.documents,
+      trash: response.trash,
     };
   },
 
@@ -116,6 +120,12 @@ export const fileApi = {
       throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
     }
 
+    // 3. Only a confirmed upload is listed (the backend checks the stored size)
+    const confirmation = await client.confirmUpload({ uuid: ticket.uuid });
+    if (!confirmation.success) {
+      throw new Error(confirmation.message || "Upload failed");
+    }
+
     return {
       uuid: ticket.uuid,
       filename: file.name,
@@ -123,6 +133,7 @@ export const fileApi = {
       size: file.size,
       last_modified: Date.now(),
       file_url: "",
+      deleted_at: 0,
     };
   },
 
@@ -133,6 +144,22 @@ export const fileApi = {
     const response = await client.deleteFile(
       { uuid },
     );
+    return { success: response.success, message: response.message };
+  },
+
+  restoreFile: async (uuid: string): Promise<{ success: boolean; message: string }> => {
+    const response = await getClient().restoreFile({ uuid });
+    return { success: response.success, message: response.message };
+  },
+
+  // Deletes a file in the trash for good
+  purgeFile: async (uuid: string): Promise<{ success: boolean; message: string }> => {
+    const response = await getClient().purgeFile({ uuid });
+    return { success: response.success, message: response.message };
+  },
+
+  emptyTrash: async (): Promise<{ success: boolean; message: string }> => {
+    const response = await getClient().emptyTrash({});
     return { success: response.success, message: response.message };
   },
 

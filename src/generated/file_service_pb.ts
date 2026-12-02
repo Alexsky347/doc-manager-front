@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file file_service.proto.
  */
 export const file_file_service: GenFile = /*@__PURE__*/
-  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SK2NvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8iTgoWQ3JlYXRlVXBsb2FkVXJsUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCRIMCgRzaXplGAIgASgDEhQKDGNvbnRlbnRfdHlwZRgDIAEoCSKHAQoXQ3JlYXRlVXBsb2FkVXJsUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEgwKBHV1aWQYAyABKAkSEgoKdXBsb2FkX3VybBgEIAEoCRIUCgxjb250ZW50X3R5cGUYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoAyI1ChVHZXREb3dubG9hZFVybFJlcXVlc3QSDAoEdXVpZBgBIAEoCRIOCgZpbmxpbmUYAiABKAgiRwoWR2V0RG93bmxvYWRVcmxSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSCwoDdXJsGAMgASgJIiEKEUZpbGVEZWxldGVSZXF1ZXN0EgwKBHV1aWQYASABKAkiNgoRRmlsZVJlbmFtZVJlcXVlc3QSDAoEdXVpZBgBIAEoCRITCgtuZXdGaWxlbmFtZRgCIAEoCSI5ChVGaWxlT3BlcmF0aW9uUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJImoKFExpc3RVc2VyRmlsZXNSZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEg4KBnNlYXJjaBgCIAEoCRIOCgZmaWx0ZXIYAyABKAkSEQoJbGFzdF91dWlkGAQgASgJEg0KBWxpbWl0GAUgASgFInYKCEZpbGVJbmZvEhMKC29iamVjdF9uYW1lGAEgASgJEhAKCGZpbGVuYW1lGAIgASgJEgwKBHNpemUYAyABKAMSFQoNbGFzdF9tb2RpZmllZBgEIAEoAxIQCghmaWxlX3VybBgFIAEoCRIMCgR1dWlkGAYgASgJIpEBChVMaXN0VXNlckZpbGVzUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEkQKBWZpbGVzGAMgAygLMjUuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlSW5mbxIQCghoYXNfbW9yZRgEIAEoCCImChRHZXRGaWxlQ291bnRzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkiSQoVR2V0RmlsZUNvdW50c1Jlc3BvbnNlEg0KBXRvdGFsGAEgASgFEg4KBmltYWdlcxgCIAEoBRIRCglkb2N1bWVudHMYAyABKAUyoAcKC0ZpbGVTZXJ2aWNlEpwBCg9DcmVhdGVVcGxvYWRVcmwSQy5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkNyZWF0ZVVwbG9hZFVybFJlcXVlc3QaRC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkNyZWF0ZVVwbG9hZFVybFJlc3BvbnNlEpkBCg5HZXREb3dubG9hZFVybBJCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RG93bmxvYWRVcmxSZXF1ZXN0GkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXREb3dubG9hZFVybFJlc3BvbnNlEpABCgpEZWxldGVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlRGVsZXRlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpABCgpSZW5hbWVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlUmVuYW1lUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpYBCg1MaXN0VXNlckZpbGVzEkEuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5MaXN0VXNlckZpbGVzUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTGlzdFVzZXJGaWxlc1Jlc3BvbnNlEpYBCg1HZXRGaWxlQ291bnRzEkEuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXRGaWxlQ291bnRzUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RmlsZUNvdW50c1Jlc3BvbnNlQiUKEmlvLnF1YXJrdXMuZXhhbXBsZUINRmlsZUluZm9Qcm90b1ABYgZwcm90bzM");
+  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SK2NvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8iTgoWQ3JlYXRlVXBsb2FkVXJsUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCRIMCgRzaXplGAIgASgDEhQKDGNvbnRlbnRfdHlwZRgDIAEoCSKHAQoXQ3JlYXRlVXBsb2FkVXJsUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEgwKBHV1aWQYAyABKAkSEgoKdXBsb2FkX3VybBgEIAEoCRIUCgxjb250ZW50X3R5cGUYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoAyI1ChVHZXREb3dubG9hZFVybFJlcXVlc3QSDAoEdXVpZBgBIAEoCRIOCgZpbmxpbmUYAiABKAgiRwoWR2V0RG93bmxvYWRVcmxSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSCwoDdXJsGAMgASgJIiEKEUZpbGVEZWxldGVSZXF1ZXN0EgwKBHV1aWQYASABKAkiFwoHRmlsZVJlZhIMCgR1dWlkGAEgASgJIhMKEUVtcHR5VHJhc2hSZXF1ZXN0IjYKEUZpbGVSZW5hbWVSZXF1ZXN0EgwKBHV1aWQYASABKAkSEwoLbmV3RmlsZW5hbWUYAiABKAkiOQoVRmlsZU9wZXJhdGlvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSJ5ChRMaXN0VXNlckZpbGVzUmVxdWVzdBIQCgh1c2VybmFtZRgBIAEoCRIOCgZzZWFyY2gYAiABKAkSDgoGZmlsdGVyGAMgASgJEhEKCWxhc3RfdXVpZBgEIAEoCRINCgVsaW1pdBgFIAEoBRINCgV0cmFzaBgGIAEoCCKKAQoIRmlsZUluZm8SEwoLb2JqZWN0X25hbWUYASABKAkSEAoIZmlsZW5hbWUYAiABKAkSDAoEc2l6ZRgDIAEoAxIVCg1sYXN0X21vZGlmaWVkGAQgASgDEhAKCGZpbGVfdXJsGAUgASgJEgwKBHV1aWQYBiABKAkSEgoKZGVsZXRlZF9hdBgHIAEoAyKRAQoVTGlzdFVzZXJGaWxlc1Jlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCRJECgVmaWxlcxgDIAMoCzI1LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZUluZm8SEAoIaGFzX21vcmUYBCABKAgiJgoUR2V0RmlsZUNvdW50c1JlcXVlc3QSDgoGc2VhcmNoGAEgASgJIlgKFUdldEZpbGVDb3VudHNSZXNwb25zZRINCgV0b3RhbBgBIAEoBRIOCgZpbWFnZXMYAiABKAUSEQoJZG9jdW1lbnRzGAMgASgFEg0KBXRyYXNoGAQgASgFMtELCgtGaWxlU2VydmljZRKcAQoPQ3JlYXRlVXBsb2FkVXJsEkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVVcGxvYWRVcmxSZXF1ZXN0GkQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVVcGxvYWRVcmxSZXNwb25zZRKJAQoNQ29uZmlybVVwbG9hZBI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpkBCg5HZXREb3dubG9hZFVybBJCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RG93bmxvYWRVcmxSZXF1ZXN0GkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXREb3dubG9hZFVybFJlc3BvbnNlEpABCgpEZWxldGVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlRGVsZXRlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEocBCgtSZXN0b3JlRmlsZRI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEoUBCglQdXJnZUZpbGUSNC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZWYaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKQAQoKRW1wdHlUcmFzaBI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRW1wdHlUcmFzaFJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKQAQoKUmVuYW1lRmlsZRI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlbmFtZVJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKWAQoNTGlzdFVzZXJGaWxlcxJBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTGlzdFVzZXJGaWxlc1JlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkxpc3RVc2VyRmlsZXNSZXNwb25zZRKWAQoNR2V0RmlsZUNvdW50cxJBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RmlsZUNvdW50c1JlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkdldEZpbGVDb3VudHNSZXNwb25zZUIlChJpby5xdWFya3VzLmV4YW1wbGVCDUZpbGVJbmZvUHJvdG9QAWIGcHJvdG8z");
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.CreateUploadUrlRequest
@@ -164,6 +164,36 @@ export const FileDeleteRequestSchema: GenMessage<FileDeleteRequest> = /*@__PURE_
   messageDesc(file_file_service, 4);
 
 /**
+ * @generated from message com.document.manager.backend.grpc.file_info.FileRef
+ */
+export type FileRef = Message<"com.document.manager.backend.grpc.file_info.FileRef"> & {
+  /**
+   * @generated from field: string uuid = 1;
+   */
+  uuid: string;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.FileRef.
+ * Use `create(FileRefSchema)` to create a new message.
+ */
+export const FileRefSchema: GenMessage<FileRef> = /*@__PURE__*/
+  messageDesc(file_file_service, 5);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.EmptyTrashRequest
+ */
+export type EmptyTrashRequest = Message<"com.document.manager.backend.grpc.file_info.EmptyTrashRequest"> & {
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.EmptyTrashRequest.
+ * Use `create(EmptyTrashRequestSchema)` to create a new message.
+ */
+export const EmptyTrashRequestSchema: GenMessage<EmptyTrashRequest> = /*@__PURE__*/
+  messageDesc(file_file_service, 6);
+
+/**
  * @generated from message com.document.manager.backend.grpc.file_info.FileRenameRequest
  */
 export type FileRenameRequest = Message<"com.document.manager.backend.grpc.file_info.FileRenameRequest"> & {
@@ -183,7 +213,7 @@ export type FileRenameRequest = Message<"com.document.manager.backend.grpc.file_
  * Use `create(FileRenameRequestSchema)` to create a new message.
  */
 export const FileRenameRequestSchema: GenMessage<FileRenameRequest> = /*@__PURE__*/
-  messageDesc(file_file_service, 5);
+  messageDesc(file_file_service, 7);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.FileOperationResponse
@@ -205,7 +235,7 @@ export type FileOperationResponse = Message<"com.document.manager.backend.grpc.f
  * Use `create(FileOperationResponseSchema)` to create a new message.
  */
 export const FileOperationResponseSchema: GenMessage<FileOperationResponse> = /*@__PURE__*/
-  messageDesc(file_file_service, 6);
+  messageDesc(file_file_service, 8);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.ListUserFilesRequest
@@ -241,6 +271,13 @@ export type ListUserFilesRequest = Message<"com.document.manager.backend.grpc.fi
    * @generated from field: int32 limit = 5;
    */
   limit: number;
+
+  /**
+   * true: list the files in the trash
+   *
+   * @generated from field: bool trash = 6;
+   */
+  trash: boolean;
 };
 
 /**
@@ -248,7 +285,7 @@ export type ListUserFilesRequest = Message<"com.document.manager.backend.grpc.fi
  * Use `create(ListUserFilesRequestSchema)` to create a new message.
  */
 export const ListUserFilesRequestSchema: GenMessage<ListUserFilesRequest> = /*@__PURE__*/
-  messageDesc(file_file_service, 7);
+  messageDesc(file_file_service, 9);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.FileInfo
@@ -285,6 +322,13 @@ export type FileInfo = Message<"com.document.manager.backend.grpc.file_info.File
    * @generated from field: string uuid = 6;
    */
   uuid: string;
+
+  /**
+   * timestamp in milliseconds, 0 when not in the trash
+   *
+   * @generated from field: int64 deleted_at = 7;
+   */
+  deletedAt: bigint;
 };
 
 /**
@@ -292,7 +336,7 @@ export type FileInfo = Message<"com.document.manager.backend.grpc.file_info.File
  * Use `create(FileInfoSchema)` to create a new message.
  */
 export const FileInfoSchema: GenMessage<FileInfo> = /*@__PURE__*/
-  messageDesc(file_file_service, 8);
+  messageDesc(file_file_service, 10);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.ListUserFilesResponse
@@ -326,7 +370,7 @@ export type ListUserFilesResponse = Message<"com.document.manager.backend.grpc.f
  * Use `create(ListUserFilesResponseSchema)` to create a new message.
  */
 export const ListUserFilesResponseSchema: GenMessage<ListUserFilesResponse> = /*@__PURE__*/
-  messageDesc(file_file_service, 9);
+  messageDesc(file_file_service, 11);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.GetFileCountsRequest
@@ -345,7 +389,7 @@ export type GetFileCountsRequest = Message<"com.document.manager.backend.grpc.fi
  * Use `create(GetFileCountsRequestSchema)` to create a new message.
  */
 export const GetFileCountsRequestSchema: GenMessage<GetFileCountsRequest> = /*@__PURE__*/
-  messageDesc(file_file_service, 10);
+  messageDesc(file_file_service, 12);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.GetFileCountsResponse
@@ -365,6 +409,13 @@ export type GetFileCountsResponse = Message<"com.document.manager.backend.grpc.f
    * @generated from field: int32 documents = 3;
    */
   documents: number;
+
+  /**
+   * files in the trash (search applied)
+   *
+   * @generated from field: int32 trash = 4;
+   */
+  trash: number;
 };
 
 /**
@@ -372,7 +423,7 @@ export type GetFileCountsResponse = Message<"com.document.manager.backend.grpc.f
  * Use `create(GetFileCountsResponseSchema)` to create a new message.
  */
 export const GetFileCountsResponseSchema: GenMessage<GetFileCountsResponse> = /*@__PURE__*/
-  messageDesc(file_file_service, 11);
+  messageDesc(file_file_service, 13);
 
 /**
  * @generated from service com.document.manager.backend.grpc.file_info.FileService
@@ -389,6 +440,16 @@ export const FileService: GenService<{
     output: typeof CreateUploadUrlResponseSchema;
   },
   /**
+   * ... and confirm once the PUT succeeded: only then is the file listed
+   *
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.ConfirmUpload
+   */
+  confirmUpload: {
+    methodKind: "unary";
+    input: typeof FileRefSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
    * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.GetDownloadUrl
    */
   getDownloadUrl: {
@@ -397,11 +458,39 @@ export const FileService: GenService<{
     output: typeof GetDownloadUrlResponseSchema;
   },
   /**
+   * Moves to the trash; files are deleted for good after the retention period
+   *
    * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.DeleteFile
    */
   deleteFile: {
     methodKind: "unary";
     input: typeof FileDeleteRequestSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.RestoreFile
+   */
+  restoreFile: {
+    methodKind: "unary";
+    input: typeof FileRefSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * Deletes a file in the trash for good
+   *
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.PurgeFile
+   */
+  purgeFile: {
+    methodKind: "unary";
+    input: typeof FileRefSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.EmptyTrash
+   */
+  emptyTrash: {
+    methodKind: "unary";
+    input: typeof EmptyTrashRequestSchema;
     output: typeof FileOperationResponseSchema;
   },
   /**

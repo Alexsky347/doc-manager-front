@@ -15,6 +15,7 @@ interface DeleteDialogProps {
   readonly onConfirm: () => void
   readonly title?: string
   readonly description?: string
+  readonly confirmLabel?: string
   readonly isLoading?: boolean
 }
 
@@ -23,7 +24,8 @@ export function DeleteDialog({
   onOpenChange,
   onConfirm,
   title = 'Are you sure?',
-  description = 'This action cannot be undone. This will permanently delete the image.',
+  description = 'This action cannot be undone. This will permanently delete the file.',
+  confirmLabel = 'Delete',
   isLoading,
 }: Readonly<DeleteDialogProps>) {
   return (
@@ -43,7 +45,7 @@ export function DeleteDialog({
             disabled={isLoading}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            {isLoading ? 'Deleting...' : 'Delete'}
+            {isLoading ? 'Please wait...' : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
