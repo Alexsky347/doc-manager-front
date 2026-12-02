@@ -1,11 +1,13 @@
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { FileCard } from "@/components/FileCard";
 import { FileUpload } from "@/components/FileUpload";
+import { PreviewDialog } from "@/components/PreviewDialog";
 import { RenameDialog } from "@/components/RenameDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/useAuth";
 import { fileApi } from "@/services/fileService";
+import type { FileData } from "@/types/file";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Image as ImageIcon, Loader2, LogOut, Search, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -70,6 +72,7 @@ export default function FileManager() {
   const [deletingFileUuid, setDeletingFileUuid] = useState<string | null>(null);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [renamingFile, setRenamingFile] = useState<{ uuid: string; filename: string } | null>(null);
+  const [previewFile, setPreviewFile] = useState<FileData | null>(null);
   const [fileFilter, setFileFilter] = useState<FileFilter>(ALL);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
@@ -267,6 +270,7 @@ export default function FileManager() {
             file={file}
             onDelete={handleDelete}
             onDownload={handleDownload}
+            onPreview={setPreviewFile}
             onRename={handleRename}
             isDeleting={deleteMutation.isPending && deletingFileUuid === file.uuid}
           />
@@ -425,6 +429,12 @@ export default function FileManager() {
           </div>
         )}
       </div>
+
+      <PreviewDialog
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
+        onDownload={handleDownload}
+      />
 
       <DeleteDialog
         open={deleteDialogOpen}

@@ -147,6 +147,18 @@ export const fileApi = {
     return { success: response.success, message: response.message };
   },
 
+  // URL to display the file in the page. The backend only allows inline display for
+  // safe types (see previewKind) and forces their Content-Type.
+  getPreviewUrl: async (uuid: string): Promise<string> => {
+    const client = getClient();
+    const response = await client.getDownloadUrl({ uuid, inline: true });
+
+    if (!response.success) {
+      throw new Error(response.message || "Preview failed");
+    }
+    return toSameOrigin(response.url);
+  },
+
   downloadFile: async (uuid: string): Promise<void> => {
     const client = getClient();
     const response = await client.getDownloadUrl(
@@ -193,12 +205,8 @@ export const getFileIcon = (filename: string): string => {
   return iconMap[ext || ""] || "📎";
 };
 
-export const isImageFile = (filename: string): boolean => {
-  const ext = filename.split(".").pop()?.toLowerCase();
-  return ["jpg", "jpeg", "png", "gif", "svg", "webp", "bmp"].includes(
-    ext || "",
-  );
-};
+export const isImageFile = (filename: string): boolean =>
+  previewKind(filename) === "image";
 
 export const formatFileSize = (bytes: number): string => {
   if (bytes === 0) {
@@ -217,4 +225,37 @@ export const formatDate = (timestamp: number): string => {
   } catch {
     return "Invalid Date";
   }
+};
+
+export type PreviewKind = "image" | "pdf" | "video" | "audio" | "text";
+
+// Same list as the backend's inlineContentType: other files (HTML, SVG...) are
+// only ever downloaded, as they could run scripts in the app's origin.
+const PREVIEW_KINDS: Record<string, PreviewKind> = {
+  jpg: "image",
+  jpeg: "image",
+  png: "image",
+  gif: "image",
+  webp: "image",
+  bmp: "image",
+  avif: "image",
+  pdf: "pdf",
+  mp4: "video",
+  m4v: "video",
+  webm: "video",
+  mp3: "audio",
+  m4a: "audio",
+  ogg: "audio",
+  oga: "audio",
+  wav: "audio",
+  flac: "audio",
+  txt: "text",
+  log: "text",
+  md: "text",
+  csv: "text",
+};
+
+export const previewKind = (filename: string): PreviewKind | null => {
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+  return PREVIEW_KINDS[ext] ?? null;
 };
