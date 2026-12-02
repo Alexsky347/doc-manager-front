@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card"
 interface FileCardProps {
   readonly file: FileData;
   readonly onDelete: (uuid: string) => void;
-  readonly onDownload: (fileUrl: string, filename: string) => void;
+  readonly onDownload: (uuid: string) => void;
   readonly onRename: (uuid: string, currentFilename: string) => void;
   readonly isDeleting?: boolean;
 }
@@ -54,7 +54,8 @@ export function FileCard({
         <Button
           variant="outline"
           size="sm"
-          onClick={() => onDownload(file.file_url, file.filename)}
+          onClick={() => onDownload(file.uuid)}
+          title="Download"
         >
           <Download className="h-4 w-4" />
         </Button>

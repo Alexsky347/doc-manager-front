@@ -11,11 +11,6 @@ export interface FileListResponse {
   files: FileData[];
 }
 
-export interface UploadFileRequest {
-  filename: string;
-  content: string; // base64 encoded
-}
-
 export interface DeleteFileResponse {
   success: boolean;
   message?: string;
