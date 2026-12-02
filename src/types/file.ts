@@ -5,6 +5,7 @@ export interface FileData {
   size: number;
   last_modified: number;
   file_url: string;
+  deleted_at: number; // milliseconds, 0 when not in the trash
 }
 
 export interface FileListResponse {

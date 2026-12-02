@@ -9,12 +9,13 @@ import { useAuth } from "@/contexts/useAuth";
 import { fileApi } from "@/services/fileService";
 import type { FileData } from "@/types/file";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Image as ImageIcon, Loader2, LogOut, Search, Upload, X } from "lucide-react";
+import { FileText, Image as ImageIcon, Loader2, LogOut, Search, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const ALL = "all";
 const IMAGES = "images";
 const DOCUMENTS = "documents";
+const TRASH = "trash";
 
 
 const useIsMobile = () => {
@@ -64,7 +65,7 @@ const useScrollDirection = () => {
   return showHeader;
 };
 
-type FileFilter = typeof ALL | typeof IMAGES | typeof DOCUMENTS;
+type FileFilter = typeof ALL | typeof IMAGES | typeof DOCUMENTS | typeof TRASH;
 
 export default function FileManager() {
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -73,6 +74,9 @@ export default function FileManager() {
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [renamingFile, setRenamingFile] = useState<{ uuid: string; filename: string } | null>(null);
   const [previewFile, setPreviewFile] = useState<FileData | null>(null);
+  // File to delete for good, from the trash
+  const [purgingFileUuid, setPurgingFileUuid] = useState<string | null>(null);
+  const [emptyTrashOpen, setEmptyTrashOpen] = useState(false);
   const [fileFilter, setFileFilter] = useState<FileFilter>(ALL);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
@@ -102,7 +106,8 @@ export default function FileManager() {
     queryFn: ({ pageParam }) =>
       fileApi.listFiles({
         search: debouncedSearchQuery,
-        filter: fileFilter,
+        filter: fileFilter === TRASH ? ALL : fileFilter,
+        trash: fileFilter === TRASH,
         lastUuid: pageParam,
         limit: 20,
       }),
@@ -160,6 +165,32 @@ export default function FileManager() {
       queryClient.invalidateQueries({ queryKey: ["file-counts"] });
       setDeleteDialogOpen(false);
       setDeletingFileUuid(null);
+    },
+  });
+
+  const invalidateFiles = () => {
+    queryClient.invalidateQueries({ queryKey: ["files"] });
+    queryClient.invalidateQueries({ queryKey: ["file-counts"] });
+  };
+
+  const restoreMutation = useMutation({
+    mutationFn: fileApi.restoreFile,
+    onSuccess: invalidateFiles,
+  });
+
+  const purgeMutation = useMutation({
+    mutationFn: fileApi.purgeFile,
+    onSuccess: () => {
+      invalidateFiles();
+      setPurgingFileUuid(null);
+    },
+  });
+
+  const emptyTrashMutation = useMutation({
+    mutationFn: fileApi.emptyTrash,
+    onSuccess: () => {
+      invalidateFiles();
+      setEmptyTrashOpen(false);
     },
   });
 
@@ -239,14 +270,10 @@ export default function FileManager() {
       );
     }
 
-    if (files.length === 0) {
+    if (files.length === 0 && fileFilter === TRASH && !searchQuery) {
       return (
         <div className="text-center py-20">
-          <p className="text-muted-foreground text-lg mb-4">No files yet</p>
-          <Button onClick={handleUploadClick} size="lg" disabled={uploadMutation.isPending}>
-            <Upload className="mr-2 h-5 w-5" />
-            {uploadMutation.isPending ? "Uploading..." : "Upload Your First File"}
-          </Button>
+          <p className="text-muted-foreground text-lg">The trash is empty</p>
         </div>
       );
     }
@@ -255,9 +282,21 @@ export default function FileManager() {
       return (
         <div className="text-center py-20">
           <p className="text-muted-foreground text-lg">
-            No {fileFilter === ALL ? "files" : fileFilter} found
+            No {fileFilter === ALL ? "files" : fileFilter === TRASH ? "files in the trash" : fileFilter} found
             {searchQuery && ` matching "${searchQuery}"`}
           </p>
+        </div>
+      );
+    }
+
+    if (files.length === 0) {
+      return (
+        <div className="text-center py-20">
+          <p className="text-muted-foreground text-lg mb-4">No files yet</p>
+          <Button onClick={handleUploadClick} size="lg" disabled={uploadMutation.isPending}>
+            <Upload className="mr-2 h-5 w-5" />
+            {uploadMutation.isPending ? "Uploading..." : "Upload Your First File"}
+          </Button>
         </div>
       );
     }
@@ -272,7 +311,12 @@ export default function FileManager() {
             onDownload={handleDownload}
             onPreview={setPreviewFile}
             onRename={handleRename}
-            isDeleting={deleteMutation.isPending && deletingFileUuid === file.uuid}
+            onRestore={(uuid) => restoreMutation.mutate(uuid)}
+            onPurge={setPurgingFileUuid}
+            isDeleting={
+              (deleteMutation.isPending && deletingFileUuid === file.uuid) ||
+              (purgeMutation.isPending && purgingFileUuid === file.uuid)
+            }
           />
         ))}
       </div>
@@ -373,6 +417,25 @@ export default function FileManager() {
             <FileText className="mr-2 h-4 w-4" />
             Documents {counts && `(${counts.documents})`}
           </Button>
+          <Button
+            variant={fileFilter === TRASH ? "default" : "outline"}
+            onClick={() => setFileFilter(TRASH)}
+            size="sm"
+            className="whitespace-nowrap"
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            Trash {counts && `(${counts.trash})`}
+          </Button>
+          {fileFilter === TRASH && (counts?.trash ?? 0) > 0 && (
+            <Button
+              variant="destructive"
+              onClick={() => setEmptyTrashOpen(true)}
+              size="sm"
+              className="whitespace-nowrap ml-auto"
+            >
+              Empty trash
+            </Button>
+          )}
         </div>
 
         {/* Hidden file input for mobile */}
@@ -440,7 +503,30 @@ export default function FileManager() {
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
         onConfirm={handleConfirmDelete}
+        title="Move to the trash?"
+        description="You can restore it from the trash. It will be deleted for good after 30 days."
+        confirmLabel="Move to trash"
         isLoading={deleteMutation.isPending}
+      />
+
+      <DeleteDialog
+        open={purgingFileUuid !== null}
+        onOpenChange={(open) => !open && setPurgingFileUuid(null)}
+        onConfirm={() => purgingFileUuid && purgeMutation.mutate(purgingFileUuid)}
+        title="Delete for good?"
+        description="This file will be deleted permanently. This cannot be undone."
+        confirmLabel="Delete for good"
+        isLoading={purgeMutation.isPending}
+      />
+
+      <DeleteDialog
+        open={emptyTrashOpen}
+        onOpenChange={setEmptyTrashOpen}
+        onConfirm={() => emptyTrashMutation.mutate()}
+        title="Empty the trash?"
+        description={`The ${counts?.trash ?? 0} file(s) in the trash will be deleted permanently. This cannot be undone.`}
+        confirmLabel="Empty trash"
+        isLoading={emptyTrashMutation.isPending}
       />
 
       <RenameDialog
