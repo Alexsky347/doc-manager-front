@@ -10,34 +10,43 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file file_service.proto.
  */
 export const file_file_service: GenFile = /*@__PURE__*/
-  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SK2NvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8iNgoRRmlsZVVwbG9hZFJlcXVlc3QSEAoIZmlsZW5hbWUYASABKAkSDwoHY29udGVudBgCIAEoCSI2ChJGaWxlVXBsb2FkUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJIiEKEUZpbGVEZWxldGVSZXF1ZXN0EgwKBHV1aWQYASABKAkiNgoRRmlsZVJlbmFtZVJlcXVlc3QSDAoEdXVpZBgBIAEoCRITCgtuZXdGaWxlbmFtZRgCIAEoCSI5ChVGaWxlT3BlcmF0aW9uUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJImoKFExpc3RVc2VyRmlsZXNSZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEg4KBnNlYXJjaBgCIAEoCRIOCgZmaWx0ZXIYAyABKAkSEQoJbGFzdF91dWlkGAQgASgJEg0KBWxpbWl0GAUgASgFInYKCEZpbGVJbmZvEhMKC29iamVjdF9uYW1lGAEgASgJEhAKCGZpbGVuYW1lGAIgASgJEgwKBHNpemUYAyABKAMSFQoNbGFzdF9tb2RpZmllZBgEIAEoAxIQCghmaWxlX3VybBgFIAEoCRIMCgR1dWlkGAYgASgJIpEBChVMaXN0VXNlckZpbGVzUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEkQKBWZpbGVzGAMgAygLMjUuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlSW5mbxIQCghoYXNfbW9yZRgEIAEoCCImChRHZXRGaWxlQ291bnRzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkiSQoVR2V0RmlsZUNvdW50c1Jlc3BvbnNlEg0KBXRvdGFsGAEgASgFEg4KBmltYWdlcxgCIAEoBRIRCglkb2N1bWVudHMYAyABKAUy9QUKC0ZpbGVTZXJ2aWNlEo0BCgpVcGxvYWRGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlVXBsb2FkUmVxdWVzdBo/LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVVwbG9hZFJlc3BvbnNlEpABCgpEZWxldGVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlRGVsZXRlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpABCgpSZW5hbWVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlUmVuYW1lUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpYBCg1MaXN0VXNlckZpbGVzEkEuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5MaXN0VXNlckZpbGVzUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTGlzdFVzZXJGaWxlc1Jlc3BvbnNlEpYBCg1HZXRGaWxlQ291bnRzEkEuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXRGaWxlQ291bnRzUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RmlsZUNvdW50c1Jlc3BvbnNlQiUKEmlvLnF1YXJrdXMuZXhhbXBsZUINRmlsZUluZm9Qcm90b1ABYgZwcm90bzM");
+  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SK2NvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8iTgoWQ3JlYXRlVXBsb2FkVXJsUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCRIMCgRzaXplGAIgASgDEhQKDGNvbnRlbnRfdHlwZRgDIAEoCSKHAQoXQ3JlYXRlVXBsb2FkVXJsUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEgwKBHV1aWQYAyABKAkSEgoKdXBsb2FkX3VybBgEIAEoCRIUCgxjb250ZW50X3R5cGUYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoAyI1ChVHZXREb3dubG9hZFVybFJlcXVlc3QSDAoEdXVpZBgBIAEoCRIOCgZpbmxpbmUYAiABKAgiRwoWR2V0RG93bmxvYWRVcmxSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSCwoDdXJsGAMgASgJIiEKEUZpbGVEZWxldGVSZXF1ZXN0EgwKBHV1aWQYASABKAkiNgoRRmlsZVJlbmFtZVJlcXVlc3QSDAoEdXVpZBgBIAEoCRITCgtuZXdGaWxlbmFtZRgCIAEoCSI5ChVGaWxlT3BlcmF0aW9uUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJImoKFExpc3RVc2VyRmlsZXNSZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEg4KBnNlYXJjaBgCIAEoCRIOCgZmaWx0ZXIYAyABKAkSEQoJbGFzdF91dWlkGAQgASgJEg0KBWxpbWl0GAUgASgFInYKCEZpbGVJbmZvEhMKC29iamVjdF9uYW1lGAEgASgJEhAKCGZpbGVuYW1lGAIgASgJEgwKBHNpemUYAyABKAMSFQoNbGFzdF9tb2RpZmllZBgEIAEoAxIQCghmaWxlX3VybBgFIAEoCRIMCgR1dWlkGAYgASgJIpEBChVMaXN0VXNlckZpbGVzUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEkQKBWZpbGVzGAMgAygLMjUuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlSW5mbxIQCghoYXNfbW9yZRgEIAEoCCImChRHZXRGaWxlQ291bnRzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkiSQoVR2V0RmlsZUNvdW50c1Jlc3BvbnNlEg0KBXRvdGFsGAEgASgFEg4KBmltYWdlcxgCIAEoBRIRCglkb2N1bWVudHMYAyABKAUyoAcKC0ZpbGVTZXJ2aWNlEpwBCg9DcmVhdGVVcGxvYWRVcmwSQy5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkNyZWF0ZVVwbG9hZFVybFJlcXVlc3QaRC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkNyZWF0ZVVwbG9hZFVybFJlc3BvbnNlEpkBCg5HZXREb3dubG9hZFVybBJCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RG93bmxvYWRVcmxSZXF1ZXN0GkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXREb3dubG9hZFVybFJlc3BvbnNlEpABCgpEZWxldGVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlRGVsZXRlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpABCgpSZW5hbWVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlUmVuYW1lUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpYBCg1MaXN0VXNlckZpbGVzEkEuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5MaXN0VXNlckZpbGVzUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTGlzdFVzZXJGaWxlc1Jlc3BvbnNlEpYBCg1HZXRGaWxlQ291bnRzEkEuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXRGaWxlQ291bnRzUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RmlsZUNvdW50c1Jlc3BvbnNlQiUKEmlvLnF1YXJrdXMuZXhhbXBsZUINRmlsZUluZm9Qcm90b1ABYgZwcm90bzM");
 
 /**
- * @generated from message com.document.manager.backend.grpc.file_info.FileUploadRequest
+ * @generated from message com.document.manager.backend.grpc.file_info.CreateUploadUrlRequest
  */
-export type FileUploadRequest = Message<"com.document.manager.backend.grpc.file_info.FileUploadRequest"> & {
+export type CreateUploadUrlRequest = Message<"com.document.manager.backend.grpc.file_info.CreateUploadUrlRequest"> & {
   /**
    * @generated from field: string filename = 1;
    */
   filename: string;
 
   /**
-   * @generated from field: string content = 2;
+   * bytes, signed: the PUT must send exactly this Content-Length
+   *
+   * @generated from field: int64 size = 2;
    */
-  content: string;
+  size: bigint;
+
+  /**
+   * signed: the PUT must send exactly this Content-Type
+   *
+   * @generated from field: string content_type = 3;
+   */
+  contentType: string;
 };
 
 /**
- * Describes the message com.document.manager.backend.grpc.file_info.FileUploadRequest.
- * Use `create(FileUploadRequestSchema)` to create a new message.
+ * Describes the message com.document.manager.backend.grpc.file_info.CreateUploadUrlRequest.
+ * Use `create(CreateUploadUrlRequestSchema)` to create a new message.
  */
-export const FileUploadRequestSchema: GenMessage<FileUploadRequest> = /*@__PURE__*/
+export const CreateUploadUrlRequestSchema: GenMessage<CreateUploadUrlRequest> = /*@__PURE__*/
   messageDesc(file_file_service, 0);
 
 /**
- * @generated from message com.document.manager.backend.grpc.file_info.FileUploadResponse
+ * @generated from message com.document.manager.backend.grpc.file_info.CreateUploadUrlResponse
  */
-export type FileUploadResponse = Message<"com.document.manager.backend.grpc.file_info.FileUploadResponse"> & {
+export type CreateUploadUrlResponse = Message<"com.document.manager.backend.grpc.file_info.CreateUploadUrlResponse"> & {
   /**
    * @generated from field: bool success = 1;
    */
@@ -47,14 +56,95 @@ export type FileUploadResponse = Message<"com.document.manager.backend.grpc.file
    * @generated from field: string message = 2;
    */
   message: string;
+
+  /**
+   * id of the file once uploaded
+   *
+   * @generated from field: string uuid = 3;
+   */
+  uuid: string;
+
+  /**
+   * presigned PUT URL
+   *
+   * @generated from field: string upload_url = 4;
+   */
+  uploadUrl: string;
+
+  /**
+   * Content-Type to send with the PUT
+   *
+   * @generated from field: string content_type = 5;
+   */
+  contentType: string;
+
+  /**
+   * timestamp in milliseconds
+   *
+   * @generated from field: int64 expires_at = 6;
+   */
+  expiresAt: bigint;
 };
 
 /**
- * Describes the message com.document.manager.backend.grpc.file_info.FileUploadResponse.
- * Use `create(FileUploadResponseSchema)` to create a new message.
+ * Describes the message com.document.manager.backend.grpc.file_info.CreateUploadUrlResponse.
+ * Use `create(CreateUploadUrlResponseSchema)` to create a new message.
  */
-export const FileUploadResponseSchema: GenMessage<FileUploadResponse> = /*@__PURE__*/
+export const CreateUploadUrlResponseSchema: GenMessage<CreateUploadUrlResponse> = /*@__PURE__*/
   messageDesc(file_file_service, 1);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.GetDownloadUrlRequest
+ */
+export type GetDownloadUrlRequest = Message<"com.document.manager.backend.grpc.file_info.GetDownloadUrlRequest"> & {
+  /**
+   * @generated from field: string uuid = 1;
+   */
+  uuid: string;
+
+  /**
+   * true: display in the browser, false: download as a file
+   *
+   * @generated from field: bool inline = 2;
+   */
+  inline: boolean;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.GetDownloadUrlRequest.
+ * Use `create(GetDownloadUrlRequestSchema)` to create a new message.
+ */
+export const GetDownloadUrlRequestSchema: GenMessage<GetDownloadUrlRequest> = /*@__PURE__*/
+  messageDesc(file_file_service, 2);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.GetDownloadUrlResponse
+ */
+export type GetDownloadUrlResponse = Message<"com.document.manager.backend.grpc.file_info.GetDownloadUrlResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+
+  /**
+   * presigned GET URL
+   *
+   * @generated from field: string url = 3;
+   */
+  url: string;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.GetDownloadUrlResponse.
+ * Use `create(GetDownloadUrlResponseSchema)` to create a new message.
+ */
+export const GetDownloadUrlResponseSchema: GenMessage<GetDownloadUrlResponse> = /*@__PURE__*/
+  messageDesc(file_file_service, 3);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.FileDeleteRequest
@@ -71,7 +161,7 @@ export type FileDeleteRequest = Message<"com.document.manager.backend.grpc.file_
  * Use `create(FileDeleteRequestSchema)` to create a new message.
  */
 export const FileDeleteRequestSchema: GenMessage<FileDeleteRequest> = /*@__PURE__*/
-  messageDesc(file_file_service, 2);
+  messageDesc(file_file_service, 4);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.FileRenameRequest
@@ -93,7 +183,7 @@ export type FileRenameRequest = Message<"com.document.manager.backend.grpc.file_
  * Use `create(FileRenameRequestSchema)` to create a new message.
  */
 export const FileRenameRequestSchema: GenMessage<FileRenameRequest> = /*@__PURE__*/
-  messageDesc(file_file_service, 3);
+  messageDesc(file_file_service, 5);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.FileOperationResponse
@@ -115,7 +205,7 @@ export type FileOperationResponse = Message<"com.document.manager.backend.grpc.f
  * Use `create(FileOperationResponseSchema)` to create a new message.
  */
 export const FileOperationResponseSchema: GenMessage<FileOperationResponse> = /*@__PURE__*/
-  messageDesc(file_file_service, 4);
+  messageDesc(file_file_service, 6);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.ListUserFilesRequest
@@ -158,7 +248,7 @@ export type ListUserFilesRequest = Message<"com.document.manager.backend.grpc.fi
  * Use `create(ListUserFilesRequestSchema)` to create a new message.
  */
 export const ListUserFilesRequestSchema: GenMessage<ListUserFilesRequest> = /*@__PURE__*/
-  messageDesc(file_file_service, 5);
+  messageDesc(file_file_service, 7);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.FileInfo
@@ -202,7 +292,7 @@ export type FileInfo = Message<"com.document.manager.backend.grpc.file_info.File
  * Use `create(FileInfoSchema)` to create a new message.
  */
 export const FileInfoSchema: GenMessage<FileInfo> = /*@__PURE__*/
-  messageDesc(file_file_service, 6);
+  messageDesc(file_file_service, 8);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.ListUserFilesResponse
@@ -236,7 +326,7 @@ export type ListUserFilesResponse = Message<"com.document.manager.backend.grpc.f
  * Use `create(ListUserFilesResponseSchema)` to create a new message.
  */
 export const ListUserFilesResponseSchema: GenMessage<ListUserFilesResponse> = /*@__PURE__*/
-  messageDesc(file_file_service, 7);
+  messageDesc(file_file_service, 9);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.GetFileCountsRequest
@@ -255,7 +345,7 @@ export type GetFileCountsRequest = Message<"com.document.manager.backend.grpc.fi
  * Use `create(GetFileCountsRequestSchema)` to create a new message.
  */
 export const GetFileCountsRequestSchema: GenMessage<GetFileCountsRequest> = /*@__PURE__*/
-  messageDesc(file_file_service, 8);
+  messageDesc(file_file_service, 10);
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.GetFileCountsResponse
@@ -282,19 +372,29 @@ export type GetFileCountsResponse = Message<"com.document.manager.backend.grpc.f
  * Use `create(GetFileCountsResponseSchema)` to create a new message.
  */
 export const GetFileCountsResponseSchema: GenMessage<GetFileCountsResponse> = /*@__PURE__*/
-  messageDesc(file_file_service, 9);
+  messageDesc(file_file_service, 11);
 
 /**
  * @generated from service com.document.manager.backend.grpc.file_info.FileService
  */
 export const FileService: GenService<{
   /**
-   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.UploadFile
+   * Upload: get a presigned URL, then PUT the file to it directly from the browser
+   *
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.CreateUploadUrl
    */
-  uploadFile: {
+  createUploadUrl: {
     methodKind: "unary";
-    input: typeof FileUploadRequestSchema;
-    output: typeof FileUploadResponseSchema;
+    input: typeof CreateUploadUrlRequestSchema;
+    output: typeof CreateUploadUrlResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.GetDownloadUrl
+   */
+  getDownloadUrl: {
+    methodKind: "unary";
+    input: typeof GetDownloadUrlRequestSchema;
+    output: typeof GetDownloadUrlResponseSchema;
   },
   /**
    * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.DeleteFile

@@ -210,8 +210,8 @@ export default function FileManager() {
     }
   };
 
-  const handleDownload = (fileUrl: string, filename: string) => {
-    fileApi.downloadFile(fileUrl, filename);
+  const handleDownload = (uuid: string) => {
+    fileApi.downloadFile(uuid).catch((error: unknown) => console.error("Download failed", error));
   };
 
   const handleRename = (uuid: string, currentFilename: string) => {

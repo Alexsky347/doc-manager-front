@@ -10,6 +10,15 @@ const transport = createGrpcWebTransport({
 
 const getClient = () => createClient(FileService, transport);
 
+// Presigned URLs point to the storage address the backend signed for. The browser
+// reaches it through the same-origin /file-uploads proxy (Vite in dev, nginx in
+// the container), which forwards to that address with its Host header, so the
+// signature stays valid and no CORS is needed.
+const toSameOrigin = (url: string): string => {
+  const parsed = new URL(url, globalThis.location.origin);
+  return parsed.pathname + parsed.search;
+};
+
 const getAuthHeaders = (): HeadersInit => {
   const token = localStorage.getItem("auth_access_token");
   return {
@@ -43,10 +52,7 @@ export const fileApi = {
       object_name: f.objectName,
       size: Number(f.size),
       last_modified: Number(f.lastModified),
-      file_url: f.fileUrl.replace(
-        import.meta.env.VITE_FILE_SERVER || "http://localhost:9010",
-        "",
-      ),
+      file_url: toSameOrigin(f.fileUrl),
     }));
 
     return {
@@ -72,19 +78,35 @@ export const fileApi = {
   },
 
   uploadFile: async (file: File): Promise<FileData> => {
-    const base64Content = await fileToBase64(file);
+    // 1. The backend signs a PUT URL for this exact name, size and type
     const client = getClient();
-    const response = await client.uploadFile(
-      { filename: file.name, content: base64Content },
+    const ticket = await client.createUploadUrl(
+      {
+        filename: file.name,
+        size: BigInt(file.size),
+        contentType: file.type || "application/octet-stream",
+      },
       { headers: getAuthHeaders() },
     );
 
-    if (!response.success) {
-      throw new Error(response.message || "Upload failed");
+    if (!ticket.success) {
+      throw new Error(ticket.message || "Upload failed");
+    }
+
+    // 2. The file goes straight to the storage, not through the backend.
+    // No Authorization header: the URL signature is the credential.
+    const response = await fetch(toSameOrigin(ticket.uploadUrl), {
+      method: "PUT",
+      headers: { "Content-Type": ticket.contentType },
+      body: file,
+    });
+
+    if (!response.ok) {
+      throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
     }
 
     return {
-      uuid: "",
+      uuid: ticket.uuid,
       filename: file.name,
       object_name: "",
       size: file.size,
@@ -116,40 +138,25 @@ export const fileApi = {
     return { success: response.success, message: response.message };
   },
 
-  downloadFile: async (fileUrl: string, filename: string): Promise<void> => {
-    // Pre-signed URLs are self-authenticating — no Authorization header needed.
-    // Sending one causes RustFS/S3 to return InvalidRequest.
-    const response = await fetch(fileUrl);
+  downloadFile: async (uuid: string): Promise<void> => {
+    const client = getClient();
+    const response = await client.getDownloadUrl(
+      { uuid, inline: false },
+      { headers: getAuthHeaders() },
+    );
 
-    if (!response.ok) {
-      throw new Error(`Failed to download file: ${response.statusText}`);
+    if (!response.success) {
+      throw new Error(response.message || "Download failed");
     }
 
-    const blob = await response.blob();
-    const url = globalThis.URL.createObjectURL(blob);
+    // The storage answers with "Content-Disposition: attachment": the browser
+    // streams the file to disk instead of keeping it in memory.
     const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
+    a.href = toSameOrigin(response.url);
     document.body.appendChild(a);
     a.click();
-    globalThis.URL.revokeObjectURL(url);
     a.remove();
   },
-};
-
-// Helper function to convert File to base64
-const fileToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => {
-      const result = reader.result as string;
-      // Remove the data URL prefix (e.g., "data:image/png;base64,")
-      const base64 = result.split(",")[1];
-      resolve(base64);
-    };
-    reader.onerror = () => reject(new Error("Failed to read file"));
-  });
 };
 
 // Helper functions for file display
