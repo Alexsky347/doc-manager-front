@@ -1,4 +1,6 @@
 version: 2
+# Minor and patch updates are grouped into one PR per ecosystem;
+# major updates still get their own PR (they usually need code changes).
 updates:
   - package-ecosystem: "npm"
     directory: "/"
@@ -6,17 +8,24 @@ updates:
       interval: "weekly"
     target-branch: "main"
     open-pull-requests-limit: 10
+    groups:
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "docker"
-    directory: "/"
+    directory: "/docker"
     schedule:
       interval: "weekly"
     target-branch: "main"
-    open-pull-requests-limit: 5
+    groups:
+      docker-images:
+        patterns: ["*"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     target-branch: "main"
-    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]

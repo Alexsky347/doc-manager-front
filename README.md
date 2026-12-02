@@ -21,14 +21,10 @@ A modern file manager application built with React, TypeScript, and gRPC-web. Fe
 - **Keycloak** - Authentication
 - **Envoy Proxy** - gRPC-web to native gRPC translation
 
-- **Keycloak** - Authentication
-- **Envoy Proxy** - gRPC-web to native gRPC translation
-
 ## Prerequisites
 
-- Node.js 18+ and pnpm
-- Docker (for Envoy proxy)
-- Keycloak server running on `localhost:8090`
+- Node.js 26 (LTS) and pnpm 10 (version in `packageManager`, `package.json`)
+- The local environment of [doc-manager-back](https://github.com/Alexsky347/doc-manager-back): its `compose.yaml` starts Keycloak, RustFS, PostgreSQL and Envoy
 - Quarkus gRPC backend running on `localhost:8080`
 
 ## Setup
@@ -37,28 +33,21 @@ A modern file manager application built with React, TypeScript, and gRPC-web. Fe
 
 ```bash
 pnpm install
+cp .env.example .env
 ```
 
-### 2. Start Envoy Proxy
+`VITE_*` values are embedded in the JavaScript bundle: they are public, never put a secret there. The Keycloak client `doc-manager-front` is a public client.
 
-The Envoy proxy translates gRPC-web requests from the browser to native gRPC for the backend:
+### 2. Start the backend environment
+
+In `doc-manager-back`:
 
 ```bash
-docker run -d \
-  --name envoy-grpc-web \
-  -p 8081:8081 \
-  -p 9901:9901 \
-  -v "$(pwd)/envoy.yaml:/etc/envoy/envoy.yaml:ro" \
-  --add-host host.docker.internal:host-gateway \
-  envoyproxy/envoy:v1.28-latest
+./dev.sh init && ./dev.sh up
+./gradlew quarkusDev
 ```
 
-To stop/remove the container:
-
-```bash
-docker stop envoy-grpc-web
-docker rm envoy-grpc-web
-```
+Log in with the `demo` user (password: `DEMO_USER_PASSWORD` in the backend `.env`).
 
 ### 3. Generate Proto Code (if proto files change)
 
@@ -74,6 +63,10 @@ pnpm dev
 
 The app will be available at `http://localhost:5173`
 
+### Container image
+
+`docker/Dockerfile` builds the app and serves it with nginx, which also proxies `/auth` (Keycloak), `/backend` (Envoy) and `/file-uploads` (RustFS). Upstreams are set at runtime with `KEYCLOAK_UPSTREAM`, `ENVOY_UPSTREAM` and `STORAGE_UPSTREAM`. The whole stack runs with `./dev.sh full` in `doc-manager-back`.
+
 ## Architecture
 
 ### Request Flow
@@ -86,7 +79,7 @@ Browser → Vite Dev Server (5173) → Envoy Proxy (8081) → Quarkus Backend (8
 
 ### Key Configuration Files
 
-- **envoy.yaml** - Envoy proxy configuration for gRPC-web translation
+- **doc-manager-back/src/main/docker/envoy/** - Envoy proxy configuration for gRPC-web translation
 - **vite.config.ts** - Vite proxy routes `/backend` to Envoy on port 8081
 - **proto/file_service.proto** - gRPC service definitions
 - **buf.yaml** & **buf.gen.yaml** - Protocol buffer generation config
@@ -160,8 +153,8 @@ pnpm lint
 
 ### Envoy proxy not working
 
-- Check container is running: `docker ps | grep envoy`
-- View logs: `docker logs envoy-grpc-web`
+- Check container is running: `./dev.sh status` (in doc-manager-back)
+- View logs: `./dev.sh logs envoy`
 - Verify backend is on port 8080
 
 ### 404 errors

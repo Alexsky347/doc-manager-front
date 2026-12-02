@@ -1,0 +1,35 @@
+# Template: the nginx image replaces ${KEYCLOAK_UPSTREAM}, ${ENVOY_UPSTREAM} and
+# ${STORAGE_UPSTREAM} with environment variables at start-up (nginx's own $vars
+# are left alone because they are not defined in the environment).
+server {
+    listen 80;
+
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Keycloak, prefix stripped
+    location /auth/ {
+        proxy_pass ${KEYCLOAK_UPSTREAM}/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # gRPC-web -> Envoy, prefix stripped
+    location /backend/ {
+        proxy_pass ${ENVOY_UPSTREAM}/;
+        proxy_http_version 1.1;
+        proxy_buffering off;
+        # Uploads are sent base64-encoded in the gRPC message
+        client_max_body_size 20m;
+    }
+
+    # Object storage, path kept (/file-uploads is the bucket). The Host header is
+    # left to the upstream's: it is part of the presigned URL signature.
+    location /file-uploads/ {
+        proxy_pass ${STORAGE_UPSTREAM};
+    }
+}

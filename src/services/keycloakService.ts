@@ -12,7 +12,6 @@ class KeycloakService {
     const params = new URLSearchParams({
       grant_type: "password",
       client_id: keycloakConfig.clientId,
-      client_secret: keycloakConfig.clientSecret,
       username: credentials.username,
       password: credentials.password,
     });
@@ -47,7 +46,6 @@ class KeycloakService {
     const params = new URLSearchParams({
       grant_type: "refresh_token",
       client_id: keycloakConfig.clientId,
-      client_secret: keycloakConfig.clientSecret,
       refresh_token: refreshToken,
     });
 
