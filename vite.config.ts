@@ -2,6 +2,9 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig } from "vite";
 
+// Also used in index.html (CSP): same default as src/config/keycloak.ts
+process.env.VITE_KEYCLOAK_URL ??= "http://localhost:8090";
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],

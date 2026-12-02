@@ -25,6 +25,12 @@ server {
     # left to the upstream's: it is part of the presigned URL signature.
     # Uploads and downloads are streamed, up to the S3 single PUT limit.
     location /file-uploads/ {
+        # add_header here replaces the server-level ones: same-origin framing for the
+        # PDF preview, and nosniff so the browser keeps the Content-Type the
+        # backend forced for inline display.
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
         proxy_pass ${STORAGE_UPSTREAM};
         proxy_http_version 1.1;
         client_max_body_size 5g;

@@ -8,6 +8,7 @@ interface FileCardProps {
   readonly file: FileData;
   readonly onDelete: (uuid: string) => void;
   readonly onDownload: (uuid: string) => void;
+  readonly onPreview: (file: FileData) => void;
   readonly onRename: (uuid: string, currentFilename: string) => void;
   readonly isDeleting?: boolean;
 }
@@ -16,6 +17,7 @@ export function FileCard({
   file,
   onDelete,
   onDownload,
+  onPreview,
   onRename,
   isDeleting,
 }: Readonly<FileCardProps>) {
@@ -25,11 +27,22 @@ export function FileCard({
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
       <CardHeader className="p-4">
         <CardTitle className="text-lg truncate" title={file.filename}>
-          {file.filename}
+          <button
+            type="button"
+            className="max-w-full truncate text-left hover:underline"
+            onClick={() => onPreview(file)}
+          >
+            {file.filename}
+          </button>
         </CardTitle>
       </CardHeader>
       <CardContent className="p-4 pt-0">
-        <div className="aspect-video bg-gray-100 rounded-md flex items-center justify-center mb-3 overflow-hidden">
+        <button
+          type="button"
+          title="Preview"
+          onClick={() => onPreview(file)}
+          className="aspect-video w-full bg-gray-100 rounded-md flex items-center justify-center mb-3 overflow-hidden cursor-zoom-in"
+        >
           {isImage ? (
             <img
               src={file.file_url}
@@ -40,7 +53,7 @@ export function FileCard({
           ) : (
             <span className="text-6xl">{getFileIcon(file.filename)}</span>
           )}
-        </div>
+        </button>
         <div className="text-sm text-gray-600 space-y-1">
           <p>
             <span className="font-medium">Size:</span> {formatFileSize(file.size)}

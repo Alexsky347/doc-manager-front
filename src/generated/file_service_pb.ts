@@ -103,7 +103,7 @@ export type GetDownloadUrlRequest = Message<"com.document.manager.backend.grpc.f
   uuid: string;
 
   /**
-   * true: display in the browser, false: download as a file
+   * true: display in the browser (safe types only, others are downloaded), false: download
    *
    * @generated from field: bool inline = 2;
    */
