@@ -16,7 +16,7 @@ export default function AdminPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold">Administration</h1>
-          <p className="text-gray-600">Storage used by each user</p>
+          <p className="text-muted-foreground">Storage used by each user</p>
         </div>
         <Button asChild variant="outline">
           <Link to="/">
@@ -42,7 +42,7 @@ export default function AdminPage() {
           <div className="overflow-x-auto rounded border">
             {/* Scrolls inside its frame on narrow screens instead of wrapping every cell */}
             <table className="w-full whitespace-nowrap text-left text-sm">
-              <thead className="bg-gray-50">
+              <thead className="bg-muted">
                 <tr>
                   <th className="p-3">User</th>
                   <th className="p-3 text-right">Files</th>
@@ -67,7 +67,7 @@ export default function AdminPage() {
                 ))}
                 {data.users.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="p-3 text-center text-gray-500">
+                    <td colSpan={6} className="p-3 text-center text-muted-foreground">
                       No data yet
                     </td>
                   </tr>

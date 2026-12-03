@@ -9,7 +9,8 @@ import {
 import { fileApi, formatFileSize, previewKind } from "@/services/fileService";
 import type { FileData } from "@/types/file";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Loader2 } from "lucide-react";
+import { useEffect } from "react";
 
 // Text previews only load the beginning of the file
 const TEXT_PREVIEW_BYTES = 512 * 1024;
@@ -18,6 +19,9 @@ interface PreviewDialogProps {
   readonly file: FileData | null;
   readonly onClose: () => void;
   readonly onDownload: (uuid: string) => void;
+  // Files shown around this one: previous and next buttons, arrow keys
+  readonly files?: FileData[];
+  readonly onNavigate?: (file: FileData) => void;
 }
 
 // Share of undecodable characters above which a file is not shown as text. Text in another
@@ -96,18 +100,18 @@ export function PreviewBody({
       }
       if (text.data === null) {
         return (
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             This file does not look like text, although its name says so. Download it to open it.
           </p>
         );
       }
       return (
         <>
-          <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded bg-gray-50 p-4 text-sm">
+          <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-4 text-sm">
             {text.data}
           </pre>
           {file.size > TEXT_PREVIEW_BYTES && (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Only the first {formatFileSize(TEXT_PREVIEW_BYTES)} are shown.
             </p>
           )}
@@ -115,7 +119,7 @@ export function PreviewBody({
       );
     default:
       return (
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           No preview for this type of file. Download it to open it.
         </p>
       );
@@ -126,7 +130,28 @@ export function PreviewDialog({
   file,
   onClose,
   onDownload,
+  files = [],
+  onNavigate,
 }: Readonly<PreviewDialogProps>) {
+  const index = file ? files.findIndex((candidate) => candidate.uuid === file.uuid) : -1;
+  const previous = index > 0 ? files[index - 1] : undefined;
+  const next = index >= 0 && index < files.length - 1 ? files[index + 1] : undefined;
+
+  useEffect(() => {
+    if (!file || !onNavigate) {
+      return;
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft" && previous) {
+        onNavigate(previous);
+      } else if (event.key === "ArrowRight" && next) {
+        onNavigate(next);
+      }
+    };
+    globalThis.addEventListener("keydown", onKey);
+    return () => globalThis.removeEventListener("keydown", onKey);
+  }, [file, previous, next, onNavigate]);
+
   const canPreview = file !== null && previewKind(file.filename) !== null;
   const url = useQuery({
     queryKey: ["preview-url", file?.uuid],
@@ -160,7 +185,36 @@ export function PreviewDialog({
               )}
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex items-center justify-between gap-2">
+              {onNavigate && files.length > 1 ? (
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!previous}
+                    onClick={() => previous && onNavigate(previous)}
+                    aria-label="Previous file"
+                    title="Previous file (←)"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    {index + 1} / {files.length}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!next}
+                    onClick={() => next && onNavigate(next)}
+                    aria-label="Next file"
+                    title="Next file (→)"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <span />
+              )}
               <Button variant="outline" onClick={() => onDownload(file.uuid)}>
                 <Download className="mr-2 h-4 w-4" />
                 Download

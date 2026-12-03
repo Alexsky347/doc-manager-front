@@ -117,16 +117,16 @@ export function ShareDialog({ file, onClose }: Readonly<ShareDialogProps>) {
 
         <div className="max-h-72 space-y-2 overflow-y-auto">
           {links.isLoading && <Loader2 className="mx-auto h-6 w-6 animate-spin" />}
-          {links.data?.length === 0 && <p className="text-sm text-gray-500">No link yet.</p>}
+          {links.data?.length === 0 && <p className="text-sm text-muted-foreground">No link yet.</p>}
           {links.data?.map((link) => {
             const { expired } = link;
             return (
               <div key={link.uuid} className="flex items-center gap-2 rounded border p-2 text-sm">
                 <div className="min-w-0 flex-1">
-                  <p className={`truncate font-mono text-xs ${expired ? "text-gray-400 line-through" : ""}`}>
+                  <p className={`truncate font-mono text-xs ${expired ? "text-muted-foreground line-through" : ""}`}>
                     {shareUrl(link.token)}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted-foreground">
                     {link.has_password && <Lock className="mr-1 inline h-3 w-3" />}
                     {expired
                       ? "Expired"

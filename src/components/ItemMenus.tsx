@@ -1,3 +1,4 @@
+import type { DraggedItem } from "@/lib/dragItems";
 import type { FileData, FolderData } from "@/types/file";
 import { Download, Eye, FolderInput, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
@@ -103,4 +104,13 @@ export function FolderMenu({ folder, actions }: Readonly<{ folder: FolderData; a
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+// Selection and drag and drop, shared by cards and rows. Items in the trash use none of them.
+export interface ItemInteractions {
+  readonly isSelected: (uuid: string) => boolean;
+  readonly onToggleSelect: (item: DraggedItem) => void;
+  // Items carried by a drag that starts on this item: the whole selection when it is part of it
+  readonly dragPayload: (item: DraggedItem) => DraggedItem[];
+  readonly onDropItems: (folderUuid: string, items: DraggedItem[]) => void;
 }

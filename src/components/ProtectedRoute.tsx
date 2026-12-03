@@ -23,7 +23,7 @@ export function ProtectedRoute({ children }: Readonly<ProtectedRouteProps>) {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
-        <p className="text-gray-600">Authentication service unavailable.</p>
+        <p className="text-muted-foreground">Authentication service unavailable.</p>
         <Button onClick={() => keycloak.login()}>Sign in</Button>
       </div>
     )
