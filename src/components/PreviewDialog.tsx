@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { looksLikeText } from "@/lib/text";
 import { fileApi, formatFileSize, previewKind } from "@/services/fileService";
 import type { FileData } from "@/types/file";
 import { useQuery } from "@tanstack/react-query";
@@ -23,23 +24,6 @@ interface PreviewDialogProps {
   // Files shown around this one: previous and next buttons, arrow keys
   readonly files?: FileData[];
   readonly onNavigate?: (file: FileData) => void;
-}
-
-// Share of undecodable characters above which a file is not shown as text. Text in another
-// encoding than UTF-8 (accents in Latin-1...) stays well below it.
-const MAX_INVALID_CHAR_RATIO = 0.1;
-
-/**
- * Whether bytes look like text: no NUL byte (always present in images, archives, PDFs...)
- * and few characters that are not valid UTF-8.
- */
-function looksLikeText(bytes: Uint8Array): boolean {
-  if (bytes.includes(0)) {
-    return false;
-  }
-  const text = new TextDecoder("utf-8").decode(bytes);
-  const invalid = text.split("\uFFFD").length - 1;
-  return text.length === 0 || invalid / text.length <= MAX_INVALID_CHAR_RATIO;
 }
 
 // null: the file is not text (binary content under a text extension)
@@ -95,10 +79,10 @@ export function PreviewBody({
       return <audio src={url} controls className="w-full" />;
     case "text":
       if (text.isLoading) {
-        return <Loader2 className="mx-auto h-8 w-8 animate-spin" />;
+        return <Loader2 className="mx-auto h-8 w-8 animate-spin" aria-label={t("common.pleaseWait")} />;
       }
       if (text.isError) {
-        return <p className="text-red-600">{t("preview.fileLoadError")}</p>;
+        return <p className="text-red-600" role="alert">{t("preview.fileLoadError")}</p>;
       }
       if (text.data === null) {
         return (
@@ -145,6 +129,13 @@ export function PreviewDialog({
       return;
     }
     const onKey = (event: KeyboardEvent) => {
+      // Arrow keys also seek in videos, move in text fields and scroll the PDF viewer
+      if (
+        event.target instanceof Element &&
+        event.target.closest("video, audio, input, textarea, select, iframe, [contenteditable]")
+      ) {
+        return;
+      }
       if (event.key === "ArrowLeft" && previous) {
         onNavigate(previous);
       } else if (event.key === "ArrowRight" && next) {
@@ -178,10 +169,10 @@ export function PreviewDialog({
 
             <div className="flex min-h-40 flex-col items-center justify-center gap-2">
               {canPreview && url.isLoading && (
-                <Loader2 className="h-8 w-8 animate-spin" />
+                <Loader2 className="h-8 w-8 animate-spin" aria-label={t("common.pleaseWait")} />
               )}
               {canPreview && url.isError && (
-                <p className="text-red-600">{t("preview.loadError")}</p>
+                <p className="text-red-600" role="alert">{t("preview.loadError")}</p>
               )}
               {(!canPreview || url.data) && (
                 <PreviewBody file={file} url={url.data ?? ""} />
@@ -199,7 +190,7 @@ export function PreviewDialog({
                     aria-label={t("preview.previous")}
                     title={t("preview.previous")}
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </Button>
                   <span className="text-sm text-muted-foreground">
                     {index + 1} / {files.length}
@@ -212,14 +203,14 @@ export function PreviewDialog({
                     aria-label={t("preview.next")}
                     title={t("preview.next")}
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </div>
               ) : (
                 <span />
               )}
               <Button variant="outline" onClick={() => onDownload(file.uuid)}>
-                <Download className="mr-2 h-4 w-4" />
+                <Download className="mr-2 h-4 w-4" aria-hidden="true" />
                 {t("common.download")}
               </Button>
             </div>

@@ -4,7 +4,7 @@ import { formatDate, formatFileSize, formatRelativeDate } from "@/services/fileS
 import type { FileData, FolderData } from "@/types/file";
 import { Download, Folder, RotateCcw, Trash2 } from "lucide-react";
 import { FileName } from "./FileName";
-import { FileTypeIcon } from "./FileTypeIcon";
+import { FileThumbnail } from "./FileThumbnail";
 import { FileMenu, FolderMenu, type FileActions, type FolderActions, type ItemInteractions } from "./ItemMenus";
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
@@ -88,11 +88,11 @@ function FolderRow({
       <div className="flex w-auto shrink-0 justify-end gap-2 sm:w-40">
         {inTrash ? (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onRestore(folder.uuid)} title={t("common.restore")}>
-              <RotateCcw className="h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(folder.uuid)} title={t("common.restore")} aria-label={t("common.restore")}>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => actions.onPurge(folder.uuid)} title={t("common.deleteForGood")}>
-              <Trash2 className="h-4 w-4" />
+            <Button variant="destructive" size="sm" onClick={() => actions.onPurge(folder.uuid)} title={t("common.deleteForGood")} aria-label={t("common.deleteForGood")}>
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
             </Button>
           </>
         ) : (
@@ -124,11 +124,13 @@ function FileRow({
       {selectable && (
         <SelectBox name={file.filename} checked={selected} onChange={() => interactions?.onToggleSelect(item)} />
       )}
-      {file.thumbnail_url ? (
-        <img src={file.thumbnail_url} alt="" loading="lazy" className="h-6 w-6 shrink-0 rounded-sm object-cover" />
-      ) : (
-        <FileTypeIcon filename={file.filename} className="h-6 w-6 shrink-0" />
-      )}
+      <FileThumbnail
+        src={file.thumbnail_url}
+        alt=""
+        filename={file.filename}
+        imageClassName="h-6 w-6 shrink-0 rounded-sm object-cover"
+        iconClassName="h-6 w-6 shrink-0"
+      />
       <div className="min-w-0 flex-1">
         <button
           type="button"
@@ -149,8 +151,8 @@ function FileRow({
       <div className="flex w-auto shrink-0 justify-end gap-2 sm:w-40">
         {inTrash ? (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title={t("common.restore")}>
-              <RotateCcw className="h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title={t("common.restore")} aria-label={t("common.restore")}>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </Button>
             <Button
               variant="destructive"
@@ -158,8 +160,9 @@ function FileRow({
               disabled={isDeleting}
               onClick={() => actions.onPurge(file.uuid)}
               title={t("common.deleteForGood")}
+              aria-label={t("common.deleteForGood")}
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
             </Button>
           </>
         ) : (
@@ -169,9 +172,10 @@ function FileRow({
               size="sm"
               onClick={() => actions.onDownload(file.uuid)}
               title={t("common.download")}
+              aria-label={t("common.download")}
               className="hidden sm:inline-flex"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4" aria-hidden="true" />
             </Button>
             <FileMenu file={file} actions={actions} isDeleting={isDeleting} />
           </>

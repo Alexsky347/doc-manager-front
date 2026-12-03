@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 interface FolderNameDialogProps {
@@ -34,12 +34,14 @@ export function FolderNameDialog({
 }: Readonly<FolderNameDialogProps>) {
   const { t } = useTranslation();
   const [name, setName] = useState(initialName);
-
-  useEffect(() => {
+  // The field starts again from the initial name each time the dialog opens
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setName(initialName);
     }
-  }, [open, initialName]);
+  }
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -63,8 +65,14 @@ export function FolderNameDialog({
               autoFocus
               maxLength={255}
               onChange={(event) => setName(event.target.value)}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "folder-name-error" : undefined}
             />
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && (
+              <p id="folder-name-error" className="text-sm text-red-600" role="alert">
+                {error}
+              </p>
+            )}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>

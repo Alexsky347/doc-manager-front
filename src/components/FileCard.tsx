@@ -2,7 +2,7 @@ import { formatDate, formatFileSize, formatRelativeDate, isImageFile } from "@/s
 import type { FileData } from "@/types/file";
 import { Download, RotateCcw, Trash2 } from "lucide-react";
 import { FileName } from "./FileName";
-import { FileTypeIcon } from "./FileTypeIcon";
+import { FileThumbnail } from "./FileThumbnail";
 import { FileMenu, type FileActions, type ItemInteractions } from "./ItemMenus";
 import { setDraggedItems } from "@/lib/dragItems";
 import { useTranslation } from "react-i18next";
@@ -54,11 +54,13 @@ export function FileCard({ file, actions, interactions, isDeleting }: Readonly<F
           onClick={() => actions.onPreview(file)}
           className="aspect-video w-full bg-muted rounded-md flex items-center justify-center mb-3 overflow-hidden cursor-zoom-in"
         >
-          {picture ? (
-            <img src={picture} alt={file.filename} className="w-full h-full object-cover" loading="lazy" />
-          ) : (
-            <FileTypeIcon filename={file.filename} className="h-16 w-16" />
-          )}
+          <FileThumbnail
+            src={picture}
+            alt={file.filename}
+            filename={file.filename}
+            imageClassName="w-full h-full object-cover"
+            iconClassName="h-16 w-16"
+          />
         </button>
         <div className="text-sm text-muted-foreground space-y-1">
           <p>
@@ -79,8 +81,8 @@ export function FileCard({ file, actions, interactions, isDeleting }: Readonly<F
       <CardFooter className="p-4 pt-0 flex flex-wrap gap-2">
         {inTrash ? (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title={t("common.restore")}>
-              <RotateCcw className="mr-2 h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title={t("common.restore")} aria-label={t("common.restore")}>
+              <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
               {t("common.restore")}
             </Button>
             <Button
@@ -89,14 +91,15 @@ export function FileCard({ file, actions, interactions, isDeleting }: Readonly<F
               onClick={() => actions.onPurge(file.uuid)}
               disabled={isDeleting}
               title={t("common.deleteForGood")}
+              aria-label={t("common.deleteForGood")}
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
             </Button>
           </>
         ) : (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onDownload(file.uuid)} title={t("common.download")}>
-              <Download className="mr-2 h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => actions.onDownload(file.uuid)} title={t("common.download")} aria-label={t("common.download")}>
+              <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               {t("common.download")}
             </Button>
             <FileMenu file={file} actions={actions} isDeleting={isDeleting} />

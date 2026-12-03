@@ -68,3 +68,15 @@
     color: hsl(var(--foreground));
   }
 }
+
+/* Motion is reduced to almost nothing for users who ask for it in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -71,9 +71,16 @@ const putWithProgress = (
   file: File,
   contentType: string,
   onProgress?: (loaded: number) => void,
+  signal?: AbortSignal,
 ): Promise<void> =>
   new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    signal?.addEventListener("abort", () => request.abort(), { once: true });
+    request.onabort = () => reject(signal?.reason ?? new DOMException("Upload cancelled", "AbortError"));
     request.open("PUT", url);
     request.setRequestHeader("Content-Type", contentType);
     request.upload.onprogress = (event) => onProgress?.(event.loaded);
@@ -151,11 +158,14 @@ export const fileApi = {
     file,
     folderUuid,
     onProgress,
+    signal,
   }: {
     file: File;
     folderUuid: string;
     // Bytes sent so far, during the transfer to the storage
     onProgress?: (loaded: number) => void;
+    // Cancels the upload until the file is stored: the promise then rejects with the signal's reason
+    signal?: AbortSignal;
   }): Promise<FileData> => {
     // 1. The backend signs a PUT URL for this exact name, size and type
     const client = getClient();
@@ -166,6 +176,7 @@ export const fileApi = {
         contentType: file.type || "application/octet-stream",
         folderUuid,
       },
+      { signal },
     );
 
     if (!ticket.success) {
@@ -174,7 +185,7 @@ export const fileApi = {
 
     // 2. The file goes straight to the storage, not through the backend.
     // No Authorization header: the URL signature is the credential.
-    await putWithProgress(toSameOrigin(ticket.uploadUrl), file, ticket.contentType, onProgress);
+    await putWithProgress(toSameOrigin(ticket.uploadUrl), file, ticket.contentType, onProgress, signal);
 
     // 3. Only a confirmed upload is listed (the backend checks the stored size)
     const confirmation = await client.confirmUpload({ uuid: ticket.uuid });

@@ -1,7 +1,7 @@
 import { useAuth } from "@/contexts/useAuth";
 import { changeLanguage, LANGUAGES, type Language } from "@/i18n";
 import { followSystemTheme, readThemePreference, saveThemePreference, type ThemePreference } from "@/lib/theme";
-import { Check, ChevronDown, Languages, LogOut, Monitor, Moon, Palette, Shield, Sun } from "lucide-react";
+import { ChevronDown, Languages, LogOut, Monitor, Moon, Palette, Shield, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -11,6 +11,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
@@ -23,11 +25,6 @@ const THEMES = [
 
 // Each language is named in itself, so that it can be found whatever the current one
 const LANGUAGE_NAMES: Record<Language, string> = { fr: "Français", en: "English" };
-
-// Keeps the place of the check mark so that the labels stay aligned
-function Checked({ checked }: Readonly<{ checked: boolean }>) {
-  return <Check className={checked ? "ml-auto" : "ml-auto invisible"} aria-hidden="true" />;
-}
 
 /**
  * Account menu of the signed-in user: administration, theme, language and logout.
@@ -64,7 +61,7 @@ export function UserMenu() {
         {isAdmin && (
           <DropdownMenuItem asChild>
             <Link to="/admin">
-              <Shield />
+              <Shield aria-hidden="true" />
               {t("header.admin")}
             </Link>
           </DropdownMenuItem>
@@ -75,50 +72,50 @@ export function UserMenu() {
           <Palette className="h-3.5 w-3.5" aria-hidden="true" />
           {t("header.theme")}
         </DropdownMenuLabel>
-        {THEMES.map(({ value, icon: Icon }) => (
-          // Stays open: the effect of the choice shows behind the menu
-          <DropdownMenuItem
-            key={value}
-            role="menuitemradio"
-            aria-checked={theme === value}
-            onSelect={(event) => {
-              event.preventDefault();
-              chooseTheme(value);
-            }}
-          >
-            <Icon />
-            {t(`theme.${value}`)}
-            <Checked checked={theme === value} />
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup value={theme} aria-label={t("header.theme")}>
+          {THEMES.map(({ value, icon: Icon }) => (
+            // Stays open: the effect of the choice shows behind the menu
+            <DropdownMenuRadioItem
+              key={value}
+              value={value}
+              onSelect={(event) => {
+                event.preventDefault();
+                chooseTheme(value);
+              }}
+            >
+              <Icon aria-hidden="true" />
+              {t(`theme.${value}`)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
 
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="flex items-center gap-2">
           <Languages className="h-3.5 w-3.5" aria-hidden="true" />
           {t("header.language")}
         </DropdownMenuLabel>
-        {LANGUAGES.map((language) => (
-          <DropdownMenuItem
-            key={language}
-            role="menuitemradio"
-            aria-checked={i18n.language === language}
-            lang={language}
-            onSelect={(event) => {
-              event.preventDefault();
-              changeLanguage(language);
-            }}
-          >
-            <span className="w-4 text-xs font-semibold uppercase text-muted-foreground" aria-hidden="true">
-              {language}
-            </span>
-            {LANGUAGE_NAMES[language]}
-            <Checked checked={i18n.language === language} />
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup value={i18n.language} aria-label={t("header.language")}>
+          {LANGUAGES.map((language) => (
+            <DropdownMenuRadioItem
+              key={language}
+              value={language}
+              lang={language}
+              onSelect={(event) => {
+                event.preventDefault();
+                changeLanguage(language);
+              }}
+            >
+              <span className="w-4 text-xs font-semibold uppercase text-muted-foreground" aria-hidden="true">
+                {language}
+              </span>
+              {LANGUAGE_NAMES[language]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
 
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={() => logout()}>
-          <LogOut />
+          <LogOut aria-hidden="true" />
           {t("header.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>

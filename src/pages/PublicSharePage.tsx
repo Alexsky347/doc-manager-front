@@ -105,7 +105,11 @@ export default function PublicSharePage() {
           </Button>
         )}
       </form>
-      {access.error && <p className="text-sm text-red-600">{access.error.message}</p>}
+      {access.error && (
+        <p className="text-sm text-red-600" role="alert">
+          {access.error.message}
+        </p>
+      )}
 
       {previewUrl && (
         <div className="flex flex-col items-center gap-2">

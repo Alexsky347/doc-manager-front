@@ -65,18 +65,18 @@ export function FolderCard({ folder, actions, interactions }: Readonly<FolderCar
       <CardFooter className="p-4 pt-0 flex flex-wrap gap-2">
         {inTrash ? (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onRestore(folder.uuid)} title={t("common.restore")}>
-              <RotateCcw className="mr-2 h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(folder.uuid)} title={t("common.restore")} aria-label={t("common.restore")}>
+              <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
               {t("common.restore")}
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => actions.onPurge(folder.uuid)} title={t("common.deleteForGood")}>
-              <Trash2 className="h-4 w-4" />
+            <Button variant="destructive" size="sm" onClick={() => actions.onPurge(folder.uuid)} title={t("common.deleteForGood")} aria-label={t("common.deleteForGood")}>
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
             </Button>
           </>
         ) : (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onOpen(folder)} title={t("common.open")}>
-              <FolderOpen className="mr-2 h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => actions.onOpen(folder)} title={t("common.open")} aria-label={t("common.open")}>
+              <FolderOpen className="mr-2 h-4 w-4" aria-hidden="true" />
               {t("common.open")}
             </Button>
             <FolderMenu folder={folder} actions={actions} />

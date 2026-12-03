@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
@@ -8,9 +8,20 @@ interface FileUploadProps {
   readonly disabled?: boolean;
 }
 
+/**
+ * Drop zone for files, with a button to pick them: the button is the control for keyboard
+ * and screen reader users, the zone only catches drops and mouse clicks.
+ */
 export function FileUpload({ onFilesSelected, disabled }: Readonly<FileUploadProps>) {
   const { t } = useTranslation();
   const [isDragging, setIsDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const openPicker = () => {
+    if (!disabled) {
+      inputRef.current?.click();
+    }
+  };
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -62,38 +73,36 @@ export function FileUpload({ onFilesSelected, disabled }: Readonly<FileUploadPro
   );
 
   return (
+    // Clicking the zone is a mouse convenience only: the button below is the accessible control
     <div
-      role="button"
-      tabIndex={disabled ? -1 : 0}
+      onClick={openPicker}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          document.getElementById("file-input")?.click();
-        }
-      }}
       className={`
         border-2 border-dashed rounded-lg p-8 text-center transition-colors
         ${isDragging ? "border-primary bg-primary/5" : "border-input hover:border-muted-foreground"}
         ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
       `}
     >
-      <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+      <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" aria-hidden="true" />
       <p className="text-muted-foreground mb-4">
         {t("upload.dropHere")}
       </p>
       <Button
         type="button"
-        onClick={() => document.getElementById("file-input")?.click()}
+        onClick={(event) => {
+          // The zone would open the picker a second time
+          event.stopPropagation();
+          openPicker();
+        }}
         disabled={disabled}
       >
         {t("upload.select")}
       </Button>
       <input
-        id="file-input"
+        ref={inputRef}
         type="file"
         multiple
         onChange={handleFileInput}

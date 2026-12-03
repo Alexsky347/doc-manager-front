@@ -29,3 +29,11 @@ export function readDraggedItems(event: React.DragEvent): DraggedItem[] {
 export function hasExternalFiles(event: React.DragEvent): boolean {
   return event.dataTransfer.types.includes("Files") && !hasDraggedItems(event);
 }
+
+/**
+ * Whether items in `startFolderUuid` ("" for the root, null when they are in different
+ * folders) can be moved to `folderUuid`: moving them where they already are is pointless.
+ */
+export function canMoveTo(folderUuid: string, startFolderUuid: string | null): boolean {
+  return startFolderUuid === null || folderUuid !== startFolderUuid;
+}
