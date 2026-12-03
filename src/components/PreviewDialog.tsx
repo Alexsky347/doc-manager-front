@@ -20,14 +20,33 @@ interface PreviewDialogProps {
   readonly onDownload: (uuid: string) => void;
 }
 
-async function loadText(url: string): Promise<string> {
+// Share of undecodable characters above which a file is not shown as text. Text in another
+// encoding than UTF-8 (accents in Latin-1...) stays well below it.
+const MAX_INVALID_CHAR_RATIO = 0.1;
+
+/**
+ * Whether bytes look like text: no NUL byte (always present in images, archives, PDFs...)
+ * and few characters that are not valid UTF-8.
+ */
+function looksLikeText(bytes: Uint8Array): boolean {
+  if (bytes.includes(0)) {
+    return false;
+  }
+  const text = new TextDecoder("utf-8").decode(bytes);
+  const invalid = text.split("\uFFFD").length - 1;
+  return text.length === 0 || invalid / text.length <= MAX_INVALID_CHAR_RATIO;
+}
+
+// null: the file is not text (binary content under a text extension)
+async function loadText(url: string): Promise<string | null> {
   const response = await fetch(url, {
     headers: { Range: `bytes=0-${TEXT_PREVIEW_BYTES - 1}` },
   });
   if (!response.ok) {
     throw new Error(`Failed to load file: ${response.status}`);
   }
-  return response.text();
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  return looksLikeText(bytes) ? new TextDecoder("utf-8").decode(bytes) : null;
 }
 
 // Also used by the public share page: only needs a key, a name and a size
@@ -74,6 +93,13 @@ export function PreviewBody({
       }
       if (text.isError) {
         return <p className="text-red-600">Could not load the file.</p>;
+      }
+      if (text.data === null) {
+        return (
+          <p className="text-gray-600">
+            This file does not look like text, although its name says so. Download it to open it.
+          </p>
+        );
       }
       return (
         <>

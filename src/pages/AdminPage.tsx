@@ -13,9 +13,9 @@ export default function AdminPage() {
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Administration</h1>
+          <h1 className="text-2xl md:text-3xl font-bold">Administration</h1>
           <p className="text-gray-600">Storage used by each user</p>
         </div>
         <Button asChild variant="outline">
@@ -40,7 +40,8 @@ export default function AdminPage() {
             Total: <span className="font-semibold">{formatFileSize(data.totalBytes)}</span>
           </p>
           <div className="overflow-x-auto rounded border">
-            <table className="w-full text-left text-sm">
+            {/* Scrolls inside its frame on narrow screens instead of wrapping every cell */}
+            <table className="w-full whitespace-nowrap text-left text-sm">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="p-3">User</th>

@@ -419,43 +419,46 @@ export default function FileManager() {
   };
 
   return (
-    <div className="min-h-screen bg-background w-full overflow-x-hidden">
-      {/* Fixed Header */}
-      <div className={`fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b shadow-sm transition-transform duration-300 ${
+    <div className="min-h-screen bg-background w-full overflow-x-clip">
+      {/* Sticky header: the content always starts below it, whatever its height. On phones it
+          is one line, with icon-only buttons. */}
+      <div className={`sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b shadow-sm transition-transform duration-300 ${
         showHeader ? "translate-y-0" : "-translate-y-full"
       }`}>
-        <div className="container mx-auto px-4 py-4 max-w-full lg:max-w-[80%]">
-          <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-            <div>
-              <h1 className="text-2xl md:text-4xl font-bold mb-2">File Manager</h1>
-              <p className="text-muted-foreground text-sm md:text-base">
+        <div className="container mx-auto px-4 py-3 md:py-4 max-w-full lg:max-w-[80%]">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="truncate text-xl md:text-4xl font-bold md:mb-2">File Manager</h1>
+              <p className="hidden md:block text-muted-foreground text-base">
                 Manage your documents and files
               </p>
             </div>
-            <div className="flex gap-2 flex-wrap">
-              <Button onClick={handleUploadClick} size="lg" disabled={uploadMutation.isPending} className="flex-1 md:flex-initial">
-                <Upload className="mr-2 h-5 w-5" />
-                {uploadMutation.isPending ? "Uploading..." : "Upload Files"}
+            <div className="flex shrink-0 gap-2">
+              <Button
+                onClick={handleUploadClick}
+                disabled={uploadMutation.isPending}
+                aria-label="Upload files"
+                className="md:h-11 md:px-8"
+              >
+                <Upload className="h-5 w-5 sm:mr-2" />
+                <span className="hidden sm:inline">{uploadMutation.isPending ? "Uploading..." : "Upload Files"}</span>
               </Button>
               {isAdmin && (
-                <Button asChild size="lg" variant="outline" className="flex-1 md:flex-initial">
-                  <Link to="/admin">
-                    <Shield className="mr-2 h-5 w-5" />
-                    Admin
+                <Button asChild variant="outline" className="md:h-11 md:px-8">
+                  <Link to="/admin" aria-label="Administration">
+                    <Shield className="h-5 w-5 sm:mr-2" />
+                    <span className="hidden sm:inline">Admin</span>
                   </Link>
                 </Button>
               )}
-              <Button onClick={logout} size="lg" variant="outline" className="flex-1 md:flex-initial">
-                <LogOut className="mr-2 h-5 w-5" />
-                Logout
+              <Button onClick={logout} variant="outline" aria-label="Logout" className="md:h-11 md:px-8">
+                <LogOut className="h-5 w-5 sm:mr-2" />
+                <span className="hidden sm:inline">Logout</span>
               </Button>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Spacer for fixed header */}
-      <div className="h-32 md:h-36"></div>
 
       {/* Main Content */}
       <div className="container mx-auto px-4 py-8 max-w-full lg:max-w-[80%]">
