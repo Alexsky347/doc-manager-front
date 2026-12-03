@@ -18,7 +18,8 @@ interface FileCardProps {
 
 export function FileCard({ file, actions, interactions, isDeleting }: Readonly<FileCardProps>) {
   const { t } = useTranslation();
-  const isImage = isImageFile(file.filename);
+  // Thumbnail made by the server, else the image itself while it is being made
+  const picture = file.thumbnail_url || (isImageFile(file.filename) ? file.file_url : "");
   const inTrash = file.deleted_at > 0;
   const item = { uuid: file.uuid, name: file.filename, isFolder: false };
   const selectable = interactions !== undefined && !inTrash;
@@ -53,8 +54,8 @@ export function FileCard({ file, actions, interactions, isDeleting }: Readonly<F
           onClick={() => actions.onPreview(file)}
           className="aspect-video w-full bg-muted rounded-md flex items-center justify-center mb-3 overflow-hidden cursor-zoom-in"
         >
-          {isImage ? (
-            <img src={file.file_url} alt={file.filename} className="w-full h-full object-cover" loading="lazy" />
+          {picture ? (
+            <img src={picture} alt={file.filename} className="w-full h-full object-cover" loading="lazy" />
           ) : (
             <FileTypeIcon filename={file.filename} className="h-16 w-16" />
           )}

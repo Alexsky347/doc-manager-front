@@ -124,7 +124,11 @@ function FileRow({
       {selectable && (
         <SelectBox name={file.filename} checked={selected} onChange={() => interactions?.onToggleSelect(item)} />
       )}
-      <FileTypeIcon filename={file.filename} className="h-6 w-6 shrink-0" />
+      {file.thumbnail_url ? (
+        <img src={file.thumbnail_url} alt="" loading="lazy" className="h-6 w-6 shrink-0 rounded-sm object-cover" />
+      ) : (
+        <FileTypeIcon filename={file.filename} className="h-6 w-6 shrink-0" />
+      )}
       <div className="min-w-0 flex-1">
         <button
           type="button"
