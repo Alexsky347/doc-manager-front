@@ -2,6 +2,8 @@ import { DeleteDialog } from "@/components/DeleteDialog";
 import { FileCard } from "@/components/FileCard";
 import { FolderCard } from "@/components/FolderCard";
 import { FolderNameDialog } from "@/components/FolderNameDialog";
+import { ItemList } from "@/components/ItemList";
+import type { FileActions, FolderActions } from "@/components/ItemMenus";
 import { FileUpload } from "@/components/FileUpload";
 import { MoveDialog } from "@/components/MoveDialog";
 import { PreviewDialog } from "@/components/PreviewDialog";
@@ -16,7 +18,7 @@ import { errorMessage } from "@/lib/errors";
 import { fileApi } from "@/services/fileService";
 import type { FileData, FolderData } from "@/types/file";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, FileText, FolderPlus, Home, Image as ImageIcon, Loader2, LogOut, Search, Shield, Trash2, Upload, X } from "lucide-react";
+import { ArrowUpDown, ChevronRight, FileText, FolderPlus, Home, Image as ImageIcon, LayoutGrid, List, Loader2, LogOut, Search, Shield, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -76,6 +78,35 @@ const useScrollDirection = () => {
 
 type FileFilter = typeof ALL | typeof IMAGES | typeof DOCUMENTS | typeof TRASH;
 
+const SORT_ORDERS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "name", label: "Name (A to Z)" },
+  { value: "name_desc", label: "Name (Z to A)" },
+  { value: "largest", label: "Largest first" },
+  { value: "smallest", label: "Smallest first" },
+] as const;
+type SortOrder = (typeof SORT_ORDERS)[number]["value"];
+type ViewMode = "grid" | "list";
+
+// Display preferences of this browser only: storage may be unavailable (private mode)
+const readPreference = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
+  try {
+    const value = localStorage.getItem(key);
+    return allowed.includes(value as T) ? (value as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const savePreference = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Not saved: the choice still applies until the page is reloaded
+  }
+};
+
 export default function FileManager() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
@@ -87,6 +118,18 @@ export default function FileManager() {
   const [emptyTrashOpen, setEmptyTrashOpen] = useState(false);
   // Folder shown in the "All Files" view, "" for the root
   const [currentFolderUuid, setCurrentFolderUuid] = useState("");
+  const [viewMode, setViewMode] = useState<ViewMode>(() => readPreference("view-mode", ["grid", "list"], "grid"));
+  const [sort, setSort] = useState<SortOrder>(() =>
+    readPreference("sort-order", SORT_ORDERS.map((order) => order.value), "newest"),
+  );
+  const changeViewMode = (mode: ViewMode) => {
+    setViewMode(mode);
+    savePreference("view-mode", mode);
+  };
+  const changeSort = (order: SortOrder) => {
+    setSort(order);
+    savePreference("sort-order", order);
+  };
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [renamingFolder, setRenamingFolder] = useState<FolderData | null>(null);
   const [purgingFolderUuid, setPurgingFolderUuid] = useState<string | null>(null);
@@ -118,13 +161,14 @@ export default function FileManager() {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ["files", debouncedSearchQuery, fileFilter, currentFolderUuid],
+    queryKey: ["files", debouncedSearchQuery, fileFilter, currentFolderUuid, sort],
     queryFn: ({ pageParam }) =>
       fileApi.listFiles({
         search: debouncedSearchQuery,
         filter: fileFilter === TRASH ? ALL : fileFilter,
         trash: fileFilter === TRASH,
         folderUuid: currentFolderUuid,
+        sort,
         lastUuid: pageParam,
         limit: 20,
       }),
@@ -411,41 +455,56 @@ export default function FileManager() {
       );
     }
 
+    if (viewMode === "list") {
+      return (
+        <ItemList
+          folders={folders}
+          files={files}
+          fileActions={fileActions}
+          folderActions={folderActions}
+          isDeleting={isDeleting}
+        />
+      );
+    }
+
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {folders.map((folder) => (
-          <FolderCard
-            key={folder.uuid}
-            folder={folder}
-            onOpen={(opened) => openFolder(opened.uuid)}
-            onRename={setRenamingFolder}
-            onMove={(moved) => setMoving({ name: moved.name, uuid: moved.uuid, isFolder: true, from: moved.parent_uuid })}
-            onDelete={(deleted) => deleteFolderMutation.mutate({ uuid: deleted.uuid, name: deleted.name })}
-            onRestore={(uuid) => restoreFolderMutation.mutate(uuid)}
-            onPurge={setPurgingFolderUuid}
-          />
+          <FolderCard key={folder.uuid} folder={folder} actions={folderActions} />
         ))}
         {files.map((file) => (
-          <FileCard
-            key={file.uuid}
-            file={file}
-            onDelete={handleDelete}
-            onDownload={handleDownload}
-            onPreview={setPreviewFile}
-            onRename={handleRename}
-            onMove={(moved) => setMoving({ name: moved.filename, uuid: moved.uuid, isFolder: false, from: moved.folder_uuid })}
-            onShare={setSharingFile}
-            onRestore={(uuid) => restoreMutation.mutate(uuid)}
-            onPurge={setPurgingFileUuid}
-            isDeleting={
-              (deleteMutation.isPending && deleteMutation.variables?.uuid === file.uuid) ||
-              (purgeMutation.isPending && purgingFileUuid === file.uuid)
-            }
-          />
+          <FileCard key={file.uuid} file={file} actions={fileActions} isDeleting={isDeleting(file.uuid)} />
         ))}
       </div>
     );
   };
+
+  const fileActions: FileActions = {
+    onDelete: handleDelete,
+    onDownload: handleDownload,
+    onPreview: setPreviewFile,
+    onRename: handleRename,
+    onMove: (moved) => setMoving({ name: moved.filename, uuid: moved.uuid, isFolder: false, from: moved.folder_uuid }),
+    onShare: setSharingFile,
+    onRestore: (uuid) => restoreMutation.mutate(uuid),
+    onPurge: setPurgingFileUuid,
+  };
+
+  const folderActions: FolderActions = {
+    onOpen: (opened) => openFolder(opened.uuid),
+    onRename: setRenamingFolder,
+    onMove: (moved) => setMoving({ name: moved.name, uuid: moved.uuid, isFolder: true, from: moved.parent_uuid }),
+    onDelete: (deleted) => deleteFolderMutation.mutate({ uuid: deleted.uuid, name: deleted.name }),
+    onRestore: (uuid) => restoreFolderMutation.mutate(uuid),
+    onPurge: setPurgingFolderUuid,
+  };
+
+  function isDeleting(uuid: string) {
+    return (
+      (deleteMutation.isPending && deleteMutation.variables?.uuid === uuid) ||
+      (purgeMutation.isPending && purgingFileUuid === uuid)
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background w-full overflow-x-clip">
@@ -573,9 +632,9 @@ export default function FileManager() {
           )}
         </div>
 
-        {/* Breadcrumb of the folder being browsed */}
-        {browsingFolders && (
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+        {/* Breadcrumb of the folder being browsed, sort and view */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+          {browsingFolders ? (
             <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Folder path">
               <button
                 type="button"
@@ -598,12 +657,55 @@ export default function FileManager() {
                 </span>
               ))}
             </nav>
-            <Button variant="outline" size="sm" onClick={() => setNewFolderOpen(true)}>
-              <FolderPlus className="mr-2 h-4 w-4" />
-              New folder
-            </Button>
+          ) : (
+            <span />
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1 text-sm text-gray-600">
+              <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">Sort by</span>
+              <select
+                value={sort}
+                onChange={(event) => changeSort(event.target.value as SortOrder)}
+                className="h-9 rounded-md border bg-white px-2 text-sm"
+              >
+                {SORT_ORDERS.map((order) => (
+                  <option key={order.value} value={order.value}>
+                    {order.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="flex rounded-md border" role="group" aria-label="View">
+              <Button
+                variant={viewMode === "grid" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => changeViewMode("grid")}
+                aria-label="Grid view"
+                aria-pressed={viewMode === "grid"}
+                className="rounded-r-none"
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </Button>
+              <Button
+                variant={viewMode === "list" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => changeViewMode("list")}
+                aria-label="List view"
+                aria-pressed={viewMode === "list"}
+                className="rounded-l-none"
+              >
+                <List className="h-4 w-4" />
+              </Button>
+            </div>
+            {browsingFolders && (
+              <Button variant="outline" size="sm" onClick={() => setNewFolderOpen(true)}>
+                <FolderPlus className="mr-2 h-4 w-4" />
+                New folder
+              </Button>
+            )}
           </div>
-        )}
+        </div>
 
         {/* Hidden file input for mobile */}
         <input
