@@ -183,7 +183,7 @@ export const fr: Messages = {
     expires: "le lien expire le {{date}}",
     password: "Mot de passe",
     wrongPassword: "Mot de passe incorrect",
-    tooManyAttempts: "Trop de tentatives, réessayez dans une minute",
+    tooManyAttempts: "Trop de tentatives, réessayez plus tard",
     notWorking: "Ce lien ne fonctionne pas",
   },
   auth: { unavailable: "Service d'authentification indisponible." },

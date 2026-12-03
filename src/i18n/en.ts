@@ -181,7 +181,7 @@ export const en = {
     expires: "link expires {{date}}",
     password: "Password",
     wrongPassword: "Wrong password",
-    tooManyAttempts: "Too many attempts, try again in a minute",
+    tooManyAttempts: "Too many attempts, try again later",
     notWorking: "This link does not work",
   },
   auth: { unavailable: "Authentication service unavailable." },
