@@ -415,6 +415,25 @@ export class ShareAccessError extends Error {
 
 const publicShare = (token: string) => `/api/public/shares/${encodeURIComponent(token)}`;
 
+const postWithPassword = async (url: string, body: { password: string; inline?: boolean }): Promise<Response> => {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw new ShareAccessError(
+      response.status === 403
+        ? i18n.t("public.wrongPassword")
+        : response.status === 429
+          ? i18n.t("public.tooManyAttempts")
+          : i18n.t("public.notWorking"),
+      response.status,
+    );
+  }
+  return response;
+};
+
 export const publicShareApi = {
   view: async (token: string): Promise<PublicSharedFile> => {
     const response = await fetch(publicShare(token));
@@ -424,23 +443,15 @@ export const publicShareApi = {
     return response.json();
   },
 
+  // The file of a password-protected link, described in full once the password is right
+  unlock: async (token: string, password: string): Promise<PublicSharedFile> => {
+    const response = await postWithPassword(`${publicShare(token)}/unlock`, { password });
+    return response.json();
+  },
+
   // Same-origin URL of the file, to display it (inline) or download it
   accessUrl: async (token: string, password: string, inline: boolean): Promise<string> => {
-    const response = await fetch(`${publicShare(token)}/access`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password, inline }),
-    });
-    if (!response.ok) {
-      throw new ShareAccessError(
-        response.status === 403
-          ? i18n.t("public.wrongPassword")
-          : response.status === 429
-            ? i18n.t("public.tooManyAttempts")
-            : i18n.t("public.notWorking"),
-        response.status,
-      );
-    }
+    const response = await postWithPassword(`${publicShare(token)}/access`, { password, inline });
     const { url } = (await response.json()) as { url: string };
     return toSameOrigin(url);
   },

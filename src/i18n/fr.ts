@@ -194,6 +194,9 @@ export const fr: Messages = {
     wrongPassword: "Mot de passe incorrect",
     tooManyAttempts: "Trop de tentatives, réessayez plus tard",
     notWorking: "Ce lien ne fonctionne pas",
+    protectedTitle: "Fichier protégé",
+    protectedText: "Saisissez le mot de passe qu'on vous a donné pour voir ce fichier.",
+    unlock: "Ouvrir",
   },
   auth: { unavailable: "Service d'authentification indisponible." },
   errors: {

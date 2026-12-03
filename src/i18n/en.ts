@@ -192,6 +192,9 @@ export const en = {
     wrongPassword: "Wrong password",
     tooManyAttempts: "Too many attempts, try again later",
     notWorking: "This link does not work",
+    protectedTitle: "Protected file",
+    protectedText: "Enter the password you were given to see this file.",
+    unlock: "Open",
   },
   auth: { unavailable: "Authentication service unavailable." },
   errors: {

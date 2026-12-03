@@ -48,9 +48,10 @@ export interface UserUsageData {
 }
 
 // What a share link shows to a visitor without an account
+// filename and size are null, and expiresAt too, while the link waits for its password
 export interface PublicSharedFile {
-  filename: string;
-  size: number;
+  filename: string | null;
+  size: number | null;
   previewable: boolean;
   passwordRequired: boolean;
   expiresAt: string | null;
