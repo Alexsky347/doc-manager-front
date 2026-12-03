@@ -30,7 +30,11 @@ async function loadText(url: string): Promise<string> {
   return response.text();
 }
 
-function PreviewBody({ file, url }: Readonly<{ file: FileData; url: string }>) {
+// Also used by the public share page: only needs a key, a name and a size
+export function PreviewBody({
+  file,
+  url,
+}: Readonly<{ file: Pick<FileData, "uuid" | "filename" | "size">; url: string }>) {
   const kind = previewKind(file.filename);
   const text = useQuery({
     queryKey: ["preview-text", file.uuid],

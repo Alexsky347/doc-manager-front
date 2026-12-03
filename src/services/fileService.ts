@@ -1,5 +1,5 @@
 import { FileService } from "@/generated/file_service_pb";
-import type { FileData, FolderData } from "@/types/file";
+import type { FileData, FolderData, PublicSharedFile, ShareLinkData, UserUsageData } from "@/types/file";
 import { getValidToken, keycloak } from "@/lib/keycloak";
 import {
   Code,
@@ -59,7 +59,7 @@ const operation = async (call: Promise<OperationResult>): Promise<OperationResul
 // reaches it through the same-origin /file-uploads proxy (Vite in dev, nginx in
 // the container), which forwards to that address with its Host header, so the
 // signature stays valid and no CORS is needed.
-const toSameOrigin = (url: string): string => {
+export const toSameOrigin = (url: string): string => {
   const parsed = new URL(url, globalThis.location.origin);
   return parsed.pathname + parsed.search;
 };
@@ -341,4 +341,114 @@ const PREVIEW_KINDS: Record<string, PreviewKind> = {
 export const previewKind = (filename: string): PreviewKind | null => {
   const ext = filename.split(".").pop()?.toLowerCase() ?? "";
   return PREVIEW_KINDS[ext] ?? null;
+};
+
+const toShareLinkData = (link: {
+  uuid: string;
+  token: string;
+  createdAt: bigint;
+  expiresAt: bigint;
+  hasPassword: boolean;
+  downloadCount: number;
+  lastAccessAt: bigint;
+}): ShareLinkData => ({
+  uuid: link.uuid,
+  token: link.token,
+  created_at: Number(link.createdAt),
+  expires_at: Number(link.expiresAt),
+  has_password: link.hasPassword,
+  download_count: link.downloadCount,
+  last_access_at: Number(link.lastAccessAt),
+});
+
+// Public address of a share link
+export const shareUrl = (token: string): string => `${globalThis.location.origin}/s/${token}`;
+
+export const shareApi = {
+  // expiresInDays 0: never; password empty: none
+  create: async ({
+    fileUuid,
+    expiresInDays,
+    password,
+  }: {
+    fileUuid: string;
+    expiresInDays: number;
+    password: string;
+  }): Promise<ShareLinkData> => {
+    const response = await getClient().createShareLink({ fileUuid, expiresInDays, password });
+    if (!response.success || !response.link) {
+      throw new Error(response.message || "Could not create the link");
+    }
+    return toShareLinkData(response.link);
+  },
+
+  list: async (fileUuid: string): Promise<ShareLinkData[]> => {
+    const response = await getClient().listShareLinks({ uuid: fileUuid });
+    if (!response.success) {
+      throw new Error(response.message || "Could not load the links");
+    }
+    return response.links.map(toShareLinkData);
+  },
+
+  revoke: (uuid: string) => operation(getClient().revokeShareLink({ uuid })),
+};
+
+export const adminApi = {
+  usage: async (): Promise<{ users: UserUsageData[]; totalBytes: number }> => {
+    const response = await getClient().getUsageStats({});
+    if (!response.success) {
+      throw new Error(response.message || "Could not load the statistics");
+    }
+    return {
+      totalBytes: Number(response.totalBytes),
+      users: response.users.map((user) => ({
+        username: user.username,
+        files: Number(user.files),
+        bytes: Number(user.bytes),
+        trash_files: Number(user.trashFiles),
+        trash_bytes: Number(user.trashBytes),
+        folders: Number(user.folders),
+        share_links: Number(user.shareLinks),
+      })),
+    };
+  },
+};
+
+// Share links opened without an account: plain REST, no token
+export class ShareAccessError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const publicShare = (token: string) => `/api/public/shares/${encodeURIComponent(token)}`;
+
+export const publicShareApi = {
+  view: async (token: string): Promise<PublicSharedFile> => {
+    const response = await fetch(publicShare(token));
+    if (!response.ok) {
+      throw new ShareAccessError("This link does not work", response.status);
+    }
+    return response.json();
+  },
+
+  // Same-origin URL of the file, to display it (inline) or download it
+  accessUrl: async (token: string, password: string, inline: boolean): Promise<string> => {
+    const response = await fetch(`${publicShare(token)}/access`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password, inline }),
+    });
+    if (!response.ok) {
+      throw new ShareAccessError(
+        response.status === 403 ? "Wrong password" : response.status === 429 ? "Too many attempts, try again in a minute" : "This link does not work",
+        response.status,
+      );
+    }
+    const { url } = (await response.json()) as { url: string };
+    return toSameOrigin(url);
+  },
 };

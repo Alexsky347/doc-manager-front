@@ -18,5 +18,6 @@ FROM docker.io/library/nginx:1.30.8-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 ENV ENVOY_UPSTREAM=http://envoy:8081 \
-    STORAGE_UPSTREAM=http://rustfs:9000
+    STORAGE_UPSTREAM=http://rustfs:9000 \
+    BACKEND_UPSTREAM=http://backend:8080
 EXPOSE 80
