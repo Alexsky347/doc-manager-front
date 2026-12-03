@@ -17,6 +17,11 @@ updates:
     schedule:
       interval: "weekly"
     target-branch: "main"
+    ignore:
+      # Odd nginx minor versions are the "mainline" branch: stay on stable (even) releases
+      # and bump to the next stable one by hand
+      - dependency-name: "library/nginx"
+        update-types: ["version-update:semver-minor"]
     groups:
       docker-images:
         patterns: ["*"]
