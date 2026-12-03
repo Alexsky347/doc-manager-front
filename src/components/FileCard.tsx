@@ -1,12 +1,19 @@
 import { formatDate, formatFileSize, getFileIcon, isImageFile } from "@/services/fileService";
 import type { FileData } from "@/types/file";
-import { Download, FolderInput, Pencil, RotateCcw, Share2, Trash2 } from "lucide-react";
+import { Download, Eye, FolderInput, MoreHorizontal, Pencil, RotateCcw, Share2, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 interface FileCardProps {
   readonly file: FileData;
-  readonly onDelete: (uuid: string) => void;
+  readonly onDelete: (file: FileData) => void;
   readonly onDownload: (uuid: string) => void;
   readonly onPreview: (file: FileData) => void;
   readonly onRename: (uuid: string, currentFilename: string) => void;
@@ -96,47 +103,41 @@ export function FileCard({
           </>
         ) : (
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onDownload(file.uuid)}
-              title="Download"
-            >
-              <Download className="h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => onDownload(file.uuid)} title="Download">
+              <Download className="mr-2 h-4 w-4" />
+              Download
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onShare(file)}
-              title="Share"
-            >
-              <Share2 className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onRename(file.uuid, file.filename)}
-              title="Rename"
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onMove(file)}
-              title="Move"
-            >
-              <FolderInput className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => onDelete(file.uuid)}
-              disabled={isDeleting}
-              title="Move to the trash"
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            {/* Less frequent actions, with their names, in a menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" title="More actions" aria-label={`More actions for ${file.filename}`}>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => onPreview(file)}>
+                  <Eye />
+                  Preview
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onShare(file)}>
+                  <Share2 />
+                  Share
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onRename(file.uuid, file.filename)}>
+                  <Pencil />
+                  Rename
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onMove(file)}>
+                  <FolderInput />
+                  Move
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem destructive disabled={isDeleting} onSelect={() => onDelete(file)}>
+                  <Trash2 />
+                  Move to the trash
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         )}
       </CardFooter>

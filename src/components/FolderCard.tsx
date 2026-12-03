@@ -1,8 +1,15 @@
 import { formatDate } from "@/services/fileService";
 import type { FolderData } from "@/types/file";
-import { Folder, FolderInput, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Folder, FolderInput, FolderOpen, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter } from "./ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 interface FolderCardProps {
   readonly folder: FolderData;
@@ -57,15 +64,32 @@ export function FolderCard({
           </>
         ) : (
           <>
-            <Button variant="outline" size="sm" onClick={() => onRename(folder)} title="Rename">
-              <Pencil className="h-4 w-4" />
+            <Button variant="outline" size="sm" onClick={() => onOpen(folder)} title="Open">
+              <FolderOpen className="mr-2 h-4 w-4" />
+              Open
             </Button>
-            <Button variant="outline" size="sm" onClick={() => onMove(folder)} title="Move">
-              <FolderInput className="h-4 w-4" />
-            </Button>
-            <Button variant="destructive" size="sm" onClick={() => onDelete(folder)} title="Move to the trash">
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" title="More actions" aria-label={`More actions for ${folder.name}`}>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => onRename(folder)}>
+                  <Pencil />
+                  Rename
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onMove(folder)}>
+                  <FolderInput />
+                  Move
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem destructive onSelect={() => onDelete(folder)}>
+                  <Trash2 />
+                  Move to the trash
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         )}
       </CardFooter>

@@ -7,15 +7,19 @@ import { MoveDialog } from "@/components/MoveDialog";
 import { PreviewDialog } from "@/components/PreviewDialog";
 import { RenameDialog } from "@/components/RenameDialog";
 import { ShareDialog } from "@/components/ShareDialog";
+import { UploadPanel } from "@/components/UploadPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/useAuth";
+import { useUploadQueue } from "@/hooks/useUploadQueue";
+import { errorMessage } from "@/lib/errors";
 import { fileApi } from "@/services/fileService";
 import type { FileData, FolderData } from "@/types/file";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, FileText, FolderPlus, Home, Image as ImageIcon, Loader2, LogOut, Search, Shield, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 const ALL = "all";
 const IMAGES = "images";
@@ -74,8 +78,6 @@ type FileFilter = typeof ALL | typeof IMAGES | typeof DOCUMENTS | typeof TRASH;
 
 export default function FileManager() {
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [deletingFileUuid, setDeletingFileUuid] = useState<string | null>(null);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [renamingFile, setRenamingFile] = useState<{ uuid: string; filename: string } | null>(null);
   const [previewFile, setPreviewFile] = useState<FileData | null>(null);
@@ -87,7 +89,6 @@ export default function FileManager() {
   const [currentFolderUuid, setCurrentFolderUuid] = useState("");
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [renamingFolder, setRenamingFolder] = useState<FolderData | null>(null);
-  const [deletingFolder, setDeletingFolder] = useState<FolderData | null>(null);
   const [purgingFolderUuid, setPurgingFolderUuid] = useState<string | null>(null);
   const [moving, setMoving] = useState<{ name: string; uuid: string; isFolder: boolean; from: string } | null>(null);
   const [fileFilter, setFileFilter] = useState<FileFilter>(ALL);
@@ -111,6 +112,8 @@ export default function FileManager() {
   const {
     data,
     isLoading,
+    isError,
+    error: listError,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -169,32 +172,35 @@ export default function FileManager() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const uploadMutation = useMutation({
-    mutationFn: fileApi.uploadFile,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["files"] });
-      queryClient.invalidateQueries({ queryKey: ["file-counts"] });
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: fileApi.deleteFile,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["files"] });
-      queryClient.invalidateQueries({ queryKey: ["file-counts"] });
-      setDeleteDialogOpen(false);
-      setDeletingFileUuid(null);
-    },
-  });
+  const { uploads, upload, dismiss: dismissUpload, isUploading } = useUploadQueue();
 
   const invalidateFiles = () => {
     queryClient.invalidateQueries({ queryKey: ["files"] });
     queryClient.invalidateQueries({ queryKey: ["file-counts"] });
   };
 
+  // Every action reports its failure: the message comes from the backend
+  const notifyError = (error: Error) => toast.error(errorMessage(error));
+
   const restoreMutation = useMutation({
     mutationFn: fileApi.restoreFile,
-    onSuccess: invalidateFiles,
+    onSuccess: () => {
+      invalidateFiles();
+      toast.success("File restored");
+    },
+    onError: notifyError,
+  });
+
+  // No confirmation: the file goes to the trash, and the toast offers to take it back
+  const deleteMutation = useMutation({
+    mutationFn: ({ uuid }: { uuid: string; name: string }) => fileApi.deleteFile(uuid),
+    onSuccess: (_result, { uuid, name }) => {
+      invalidateFiles();
+      toast.success(`"${name}" moved to the trash`, {
+        action: { label: "Undo", onClick: () => restoreMutation.mutate(uuid) },
+      });
+    },
+    onError: notifyError,
   });
 
   const purgeMutation = useMutation({
@@ -202,22 +208,27 @@ export default function FileManager() {
     onSuccess: () => {
       invalidateFiles();
       setPurgingFileUuid(null);
+      toast.success("File deleted for good");
     },
+    onError: notifyError,
   });
 
   const emptyTrashMutation = useMutation({
     mutationFn: fileApi.emptyTrash,
-    onSuccess: () => {
+    onSuccess: (result) => {
       invalidateFiles();
       setEmptyTrashOpen(false);
+      toast.success(result.message);
     },
+    onError: notifyError,
   });
 
   const createFolderMutation = useMutation({
     mutationFn: fileApi.createFolder,
-    onSuccess: () => {
+    onSuccess: (folder) => {
       invalidateFiles();
       setNewFolderOpen(false);
+      toast.success(`Folder "${folder.name}" created`);
     },
   });
 
@@ -226,20 +237,28 @@ export default function FileManager() {
     onSuccess: () => {
       invalidateFiles();
       setRenamingFolder(null);
-    },
-  });
-
-  const deleteFolderMutation = useMutation({
-    mutationFn: fileApi.deleteFolder,
-    onSuccess: () => {
-      invalidateFiles();
-      setDeletingFolder(null);
+      toast.success("Folder renamed");
     },
   });
 
   const restoreFolderMutation = useMutation({
     mutationFn: fileApi.restoreFolder,
-    onSuccess: invalidateFiles,
+    onSuccess: () => {
+      invalidateFiles();
+      toast.success("Folder restored");
+    },
+    onError: notifyError,
+  });
+
+  const deleteFolderMutation = useMutation({
+    mutationFn: ({ uuid }: { uuid: string; name: string }) => fileApi.deleteFolder(uuid),
+    onSuccess: (_result, { uuid, name }) => {
+      invalidateFiles();
+      toast.success(`"${name}" and its content moved to the trash`, {
+        action: { label: "Undo", onClick: () => restoreFolderMutation.mutate(uuid) },
+      });
+    },
+    onError: notifyError,
   });
 
   const purgeFolderMutation = useMutation({
@@ -247,7 +266,9 @@ export default function FileManager() {
     onSuccess: () => {
       invalidateFiles();
       setPurgingFolderUuid(null);
+      toast.success("Folder deleted for good");
     },
+    onError: notifyError,
   });
 
   const moveMutation = useMutation({
@@ -256,6 +277,7 @@ export default function FileManager() {
     onSuccess: () => {
       invalidateFiles();
       setMoving(null);
+      toast.success("Moved");
     },
   });
 
@@ -269,26 +291,26 @@ export default function FileManager() {
     mutationFn: ({ uuid, newFilename }: { uuid: string; newFilename: string }) =>
       fileApi.renameFile(uuid, newFilename),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["files"] });
-      queryClient.invalidateQueries({ queryKey: ["file-counts"] });
+      invalidateFiles();
       setRenameDialogOpen(false);
       setRenamingFile(null);
+      toast.success("File renamed");
     },
+    onError: notifyError,
   });
 
-  const handleFilesSelected = async (selectedFiles: File[]) => {
-    for (const file of selectedFiles) {
-      await uploadMutation.mutateAsync({ file, folderUuid: browsingFolders ? currentFolderUuid : "" });
-    }
+  // Uploads go to the folder being browsed; search and filters show every folder: the root then
+  const uploadFiles = (selectedFiles: File[]) => upload(selectedFiles, browsingFolders ? currentFolderUuid : "");
+
+  const handleFilesSelected = (selectedFiles: File[]) => {
     setUploadOpen(false);
+    uploadFiles(selectedFiles);
   };
 
-  const handleFileInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(e.target.files || []);
     if (selectedFiles.length > 0) {
-      for (const file of selectedFiles) {
-        await uploadMutation.mutateAsync({ file, folderUuid: browsingFolders ? currentFolderUuid : "" });
-      }
+      uploadFiles(selectedFiles);
     }
     // Reset input
     if (fileInputRef.current) {
@@ -304,19 +326,14 @@ export default function FileManager() {
     }
   };
 
-  const handleDelete = (uuid: string) => {
-    setDeletingFileUuid(uuid);
-    setDeleteDialogOpen(true);
-  };
-
-  const handleConfirmDelete = () => {
-    if (deletingFileUuid) {
-      deleteMutation.mutate(deletingFileUuid);
-    }
+  const handleDelete = (file: FileData) => {
+    deleteMutation.mutate({ uuid: file.uuid, name: file.filename });
   };
 
   const handleDownload = (uuid: string) => {
-    fileApi.downloadFile(uuid).catch((error: unknown) => console.error("Download failed", error));
+    fileApi.downloadFile(uuid).catch((error: unknown) =>
+      toast.error(errorMessage(error, "Download failed")),
+    );
   };
 
   const handleRename = (uuid: string, currentFilename: string) => {
@@ -337,6 +354,18 @@ export default function FileManager() {
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-96 bg-muted animate-pulse rounded-lg" />
           ))}
+        </div>
+      );
+    }
+
+    // Not "No files yet": that would suggest the files are gone
+    if (isError) {
+      return (
+        <div className="text-center py-20">
+          <p className="text-muted-foreground text-lg mb-4">{errorMessage(listError, "Could not load your files.")}</p>
+          <Button onClick={invalidateFiles} variant="outline">
+            Try again
+          </Button>
         </div>
       );
     }
@@ -374,9 +403,9 @@ export default function FileManager() {
       return (
         <div className="text-center py-20">
           <p className="text-muted-foreground text-lg mb-4">No files yet</p>
-          <Button onClick={handleUploadClick} size="lg" disabled={uploadMutation.isPending}>
+          <Button onClick={handleUploadClick} size="lg" disabled={isUploading}>
             <Upload className="mr-2 h-5 w-5" />
-            {uploadMutation.isPending ? "Uploading..." : "Upload Your First File"}
+            {isUploading ? "Uploading..." : "Upload Your First File"}
           </Button>
         </div>
       );
@@ -391,7 +420,7 @@ export default function FileManager() {
             onOpen={(opened) => openFolder(opened.uuid)}
             onRename={setRenamingFolder}
             onMove={(moved) => setMoving({ name: moved.name, uuid: moved.uuid, isFolder: true, from: moved.parent_uuid })}
-            onDelete={setDeletingFolder}
+            onDelete={(deleted) => deleteFolderMutation.mutate({ uuid: deleted.uuid, name: deleted.name })}
             onRestore={(uuid) => restoreFolderMutation.mutate(uuid)}
             onPurge={setPurgingFolderUuid}
           />
@@ -409,7 +438,7 @@ export default function FileManager() {
             onRestore={(uuid) => restoreMutation.mutate(uuid)}
             onPurge={setPurgingFileUuid}
             isDeleting={
-              (deleteMutation.isPending && deletingFileUuid === file.uuid) ||
+              (deleteMutation.isPending && deleteMutation.variables?.uuid === file.uuid) ||
               (purgeMutation.isPending && purgingFileUuid === file.uuid)
             }
           />
@@ -436,12 +465,12 @@ export default function FileManager() {
             <div className="flex shrink-0 gap-2">
               <Button
                 onClick={handleUploadClick}
-                disabled={uploadMutation.isPending}
+                disabled={isUploading}
                 aria-label="Upload files"
                 className="md:h-11 md:px-8"
               >
                 <Upload className="h-5 w-5 sm:mr-2" />
-                <span className="hidden sm:inline">{uploadMutation.isPending ? "Uploading..." : "Upload Files"}</span>
+                <span className="hidden sm:inline">{isUploading ? "Uploading..." : "Upload Files"}</span>
               </Button>
               {isAdmin && (
                 <Button asChild variant="outline" className="md:h-11 md:px-8">
@@ -583,7 +612,7 @@ export default function FileManager() {
           multiple
           onChange={handleFileInputChange}
           className="hidden"
-          disabled={uploadMutation.isPending}
+          disabled={isUploading}
         />
 
         {/* Upload area for desktop */}
@@ -591,9 +620,9 @@ export default function FileManager() {
           <div className="mb-8">
             <FileUpload
               onFilesSelected={handleFilesSelected}
-              disabled={uploadMutation.isPending}
+              disabled={isUploading}
             />
-            {uploadMutation.isPending && (
+            {isUploading && (
               <p className="text-center mt-4 text-sm text-muted-foreground">
                 Uploading files...
               </p>
@@ -638,16 +667,6 @@ export default function FileManager() {
       />
 
       <DeleteDialog
-        open={deleteDialogOpen}
-        onOpenChange={setDeleteDialogOpen}
-        onConfirm={handleConfirmDelete}
-        title="Move to the trash?"
-        description="You can restore it from the trash. It will be deleted for good after 30 days."
-        confirmLabel="Move to trash"
-        isLoading={deleteMutation.isPending}
-      />
-
-      <DeleteDialog
         open={purgingFileUuid !== null}
         onOpenChange={(open) => !open && setPurgingFileUuid(null)}
         onConfirm={() => purgingFileUuid && purgeMutation.mutate(purgingFileUuid)}
@@ -669,11 +688,13 @@ export default function FileManager() {
 
       <ShareDialog file={sharingFile} onClose={() => setSharingFile(null)} />
 
+      <UploadPanel uploads={uploads} onDismiss={dismissUpload} />
+
       <FolderNameDialog
         open={newFolderOpen}
         title="New folder"
         confirmLabel="Create"
-        error={createFolderMutation.error?.message}
+        error={createFolderMutation.error && errorMessage(createFolderMutation.error)}
         isPending={createFolderMutation.isPending}
         onConfirm={(name) => createFolderMutation.mutate({ name, parentUuid: currentFolderUuid })}
         onCancel={() => {
@@ -687,7 +708,7 @@ export default function FileManager() {
         title="Rename folder"
         confirmLabel="Rename"
         initialName={renamingFolder?.name}
-        error={renameFolderMutation.error?.message}
+        error={renameFolderMutation.error && errorMessage(renameFolderMutation.error)}
         isPending={renameFolderMutation.isPending}
         onConfirm={(name) => renamingFolder && renameFolderMutation.mutate({ uuid: renamingFolder.uuid, name })}
         onCancel={() => {
@@ -699,7 +720,7 @@ export default function FileManager() {
       <MoveDialog
         item={moving}
         startFolderUuid={moving?.from ?? ""}
-        error={moveMutation.error?.message}
+        error={moveMutation.error && errorMessage(moveMutation.error)}
         isPending={moveMutation.isPending}
         onConfirm={(folderUuid) =>
           moving && moveMutation.mutate({ uuid: moving.uuid, isFolder: moving.isFolder, folderUuid })
@@ -708,16 +729,6 @@ export default function FileManager() {
           setMoving(null);
           moveMutation.reset();
         }}
-      />
-
-      <DeleteDialog
-        open={deletingFolder !== null}
-        onOpenChange={(open) => !open && setDeletingFolder(null)}
-        onConfirm={() => deletingFolder && deleteFolderMutation.mutate(deletingFolder.uuid)}
-        title={`Move "${deletingFolder?.name}" to the trash?`}
-        description="The folder and everything in it go to the trash. Restoring the folder brings its content back. Everything is deleted for good after 30 days."
-        confirmLabel="Move to trash"
-        isLoading={deleteFolderMutation.isPending}
       />
 
       <DeleteDialog
