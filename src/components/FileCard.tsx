@@ -77,7 +77,7 @@ export function FileCard({
           )}
         </div>
       </CardContent>
-      <CardFooter className="p-4 pt-0 flex gap-2">
+      <CardFooter className="p-4 pt-0 flex flex-wrap gap-2">
         {inTrash ? (
           <>
             <Button variant="outline" size="sm" onClick={() => onRestore(file.uuid)} title="Restore">

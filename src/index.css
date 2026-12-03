@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Theme colors (primary, destructive, muted...) are declared in the Tailwind v3-style config */
+@config "../tailwind.config.js";
 
 @layer base {
   :root {
