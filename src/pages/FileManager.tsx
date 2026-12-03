@@ -3,12 +3,15 @@ import { FileCard } from "@/components/FileCard";
 import { FolderCard } from "@/components/FolderCard";
 import { FolderNameDialog } from "@/components/FolderNameDialog";
 import { ItemList } from "@/components/ItemList";
-import type { FileActions, FolderActions } from "@/components/ItemMenus";
+import type { FileActions, FolderActions, ItemInteractions } from "@/components/ItemMenus";
+import { DropCrumb } from "@/components/DropCrumb";
+import { hasExternalFiles, type DraggedItem } from "@/lib/dragItems";
 import { FileUpload } from "@/components/FileUpload";
 import { MoveDialog } from "@/components/MoveDialog";
 import { PreviewDialog } from "@/components/PreviewDialog";
 import { RenameDialog } from "@/components/RenameDialog";
 import { ShareDialog } from "@/components/ShareDialog";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { UploadPanel } from "@/components/UploadPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +21,7 @@ import { errorMessage } from "@/lib/errors";
 import { fileApi } from "@/services/fileService";
 import type { FileData, FolderData } from "@/types/file";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpDown, ChevronRight, FileText, FolderPlus, Home, Image as ImageIcon, LayoutGrid, List, Loader2, LogOut, Search, Shield, Trash2, Upload, X } from "lucide-react";
+import { ArrowUpDown, ChevronRight, FileText, FolderInput, FolderPlus, Home, Image as ImageIcon, LayoutGrid, List, Loader2, LogOut, Search, Shield, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -107,6 +110,20 @@ const savePreference = (key: string, value: string) => {
   }
 };
 
+/**
+ * Runs an operation on every item, all of them even when some fail. Resolves to the number
+ * of items; rejects with a summary when any failed.
+ */
+const forEachItem = async (items: DraggedItem[], operation: (item: DraggedItem) => Promise<unknown>): Promise<number> => {
+  const results = await Promise.allSettled(items.map(operation));
+  const failures = results.filter((result): result is PromiseRejectedResult => result.status === "rejected");
+  if (failures.length > 0) {
+    const reason = errorMessage(failures[0].reason);
+    throw new Error(items.length === 1 ? reason : `${failures.length} of ${items.length} items failed: ${reason}`);
+  }
+  return items.length;
+};
+
 export default function FileManager() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
@@ -133,7 +150,15 @@ export default function FileManager() {
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [renamingFolder, setRenamingFolder] = useState<FolderData | null>(null);
   const [purgingFolderUuid, setPurgingFolderUuid] = useState<string | null>(null);
-  const [moving, setMoving] = useState<{ name: string; uuid: string; isFolder: boolean; from: string } | null>(null);
+  // Items being moved through the Move dialog, and the folder they are in ("" if mixed)
+  const [moving, setMoving] = useState<{ items: DraggedItem[]; from: string } | null>(null);
+  // Selected items, for the context they were selected in (folder, filter, search)
+  const [selection, setSelection] = useState<{ context: string; items: Map<string, DraggedItem> }>({
+    context: "",
+    items: new Map(),
+  });
+  // Files dragged from the computer over the page
+  const [dropDepth, setDropDepth] = useState(0);
   const [fileFilter, setFileFilter] = useState<FileFilter>(ALL);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
@@ -316,14 +341,82 @@ export default function FileManager() {
   });
 
   const moveMutation = useMutation({
-    mutationFn: ({ uuid, isFolder, folderUuid }: { uuid: string; isFolder: boolean; folderUuid: string }) =>
-      isFolder ? fileApi.moveFolder({ uuid, folderUuid }) : fileApi.moveFile({ uuid, folderUuid }),
-    onSuccess: () => {
+    mutationFn: ({ items, folderUuid }: { items: DraggedItem[]; folderUuid: string }) =>
+      forEachItem(items, (item) =>
+        item.isFolder
+          ? fileApi.moveFolder({ uuid: item.uuid, folderUuid })
+          : fileApi.moveFile({ uuid: item.uuid, folderUuid }),
+      ),
+    onSuccess: (count) => {
       invalidateFiles();
       setMoving(null);
-      toast.success("Moved");
+      clearSelection();
+      toast.success(count === 1 ? "Moved" : `${count} items moved`);
+    },
+    onError: (error) => {
+      invalidateFiles();
+      notifyError(error);
     },
   });
+
+  // Several items to the trash at once, with one Undo for all of them
+  const trashManyMutation = useMutation({
+    mutationFn: (items: DraggedItem[]) =>
+      forEachItem(items, (item) => (item.isFolder ? fileApi.deleteFolder(item.uuid) : fileApi.deleteFile(item.uuid))),
+    onSuccess: (count, items) => {
+      invalidateFiles();
+      clearSelection();
+      toast.success(`${count} items moved to the trash`, {
+        action: {
+          label: "Undo",
+          onClick: () =>
+            forEachItem(items, (item) =>
+              item.isFolder ? fileApi.restoreFolder(item.uuid) : fileApi.restoreFile(item.uuid),
+            )
+              .then(() => toast.success("Restored"))
+              .catch(notifyError)
+              .finally(invalidateFiles),
+        },
+      });
+    },
+    onError: (error) => {
+      invalidateFiles();
+      notifyError(error);
+    },
+  });
+
+  // A selection only holds in the view it was made in
+  const selectionContext = `${currentFolderUuid}|${fileFilter}|${debouncedSearchQuery}`;
+  const selectedItems = selection.context === selectionContext ? [...selection.items.values()] : [];
+  const clearSelection = () => setSelection({ context: "", items: new Map() });
+  const toggleSelected = (item: DraggedItem) =>
+    setSelection((current) => {
+      const items = new Map(current.context === selectionContext ? current.items : []);
+      if (items.has(item.uuid)) {
+        items.delete(item.uuid);
+      } else {
+        items.set(item.uuid, item);
+      }
+      return { context: selectionContext, items };
+    });
+  const selectAll = () =>
+    setSelection({
+      context: selectionContext,
+      items: new Map([
+        ...folders.map((folder): [string, DraggedItem] => [folder.uuid, { uuid: folder.uuid, name: folder.name, isFolder: true }]),
+        ...files.map((file): [string, DraggedItem] => [file.uuid, { uuid: file.uuid, name: file.filename, isFolder: false }]),
+      ]),
+    });
+
+  const interactions: ItemInteractions = {
+    isSelected: (uuid) => selectedItems.some((item) => item.uuid === uuid),
+    onToggleSelect: toggleSelected,
+    dragPayload: (item) => (selectedItems.some((selected) => selected.uuid === item.uuid) ? selectedItems : [item]),
+    onDropItems: (folderUuid, items) => moveMutation.mutate({ items, folderUuid }),
+  };
+
+  // Nothing is selected or dragged in the trash
+  const itemInteractions = fileFilter === TRASH ? undefined : interactions;
 
   const openFolder = (uuid: string) => {
     setCurrentFolderUuid(uuid);
@@ -462,6 +555,7 @@ export default function FileManager() {
           files={files}
           fileActions={fileActions}
           folderActions={folderActions}
+          interactions={itemInteractions}
           isDeleting={isDeleting}
         />
       );
@@ -470,10 +564,16 @@ export default function FileManager() {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {folders.map((folder) => (
-          <FolderCard key={folder.uuid} folder={folder} actions={folderActions} />
+          <FolderCard key={folder.uuid} folder={folder} actions={folderActions} interactions={itemInteractions} />
         ))}
         {files.map((file) => (
-          <FileCard key={file.uuid} file={file} actions={fileActions} isDeleting={isDeleting(file.uuid)} />
+          <FileCard
+            key={file.uuid}
+            file={file}
+            actions={fileActions}
+            interactions={itemInteractions}
+            isDeleting={isDeleting(file.uuid)}
+          />
         ))}
       </div>
     );
@@ -484,7 +584,8 @@ export default function FileManager() {
     onDownload: handleDownload,
     onPreview: setPreviewFile,
     onRename: handleRename,
-    onMove: (moved) => setMoving({ name: moved.filename, uuid: moved.uuid, isFolder: false, from: moved.folder_uuid }),
+    onMove: (moved) =>
+      setMoving({ items: [{ uuid: moved.uuid, name: moved.filename, isFolder: false }], from: moved.folder_uuid }),
     onShare: setSharingFile,
     onRestore: (uuid) => restoreMutation.mutate(uuid),
     onPurge: setPurgingFileUuid,
@@ -493,7 +594,8 @@ export default function FileManager() {
   const folderActions: FolderActions = {
     onOpen: (opened) => openFolder(opened.uuid),
     onRename: setRenamingFolder,
-    onMove: (moved) => setMoving({ name: moved.name, uuid: moved.uuid, isFolder: true, from: moved.parent_uuid }),
+    onMove: (moved) =>
+      setMoving({ items: [{ uuid: moved.uuid, name: moved.name, isFolder: true }], from: moved.parent_uuid }),
     onDelete: (deleted) => deleteFolderMutation.mutate({ uuid: deleted.uuid, name: deleted.name }),
     onRestore: (uuid) => restoreFolderMutation.mutate(uuid),
     onPurge: setPurgingFolderUuid,
@@ -507,7 +609,31 @@ export default function FileManager() {
   }
 
   return (
-    <div className="min-h-screen bg-background w-full overflow-x-clip">
+    <div
+      className="min-h-screen bg-background w-full overflow-x-clip"
+      // Files dragged from the computer: drop anywhere to upload them to the folder being browsed
+      onDragEnter={(event) => hasExternalFiles(event) && setDropDepth((depth) => depth + 1)}
+      onDragLeave={(event) => hasExternalFiles(event) && setDropDepth((depth) => Math.max(0, depth - 1))}
+      onDragOver={(event) => hasExternalFiles(event) && event.preventDefault()}
+      onDrop={(event) => {
+        if (!hasExternalFiles(event)) {
+          return;
+        }
+        event.preventDefault();
+        setDropDepth(0);
+        uploadFiles(Array.from(event.dataTransfer.files));
+      }}
+    >
+      {dropDepth > 0 && (
+        <div className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-primary/10 p-8">
+          <div className="rounded-xl border-2 border-dashed border-primary bg-card px-8 py-6 text-center shadow-lg">
+            <Upload className="mx-auto mb-2 h-8 w-8" />
+            <p className="font-medium">
+              Drop to upload to {browsingFolders && folderPath.length > 0 ? `"${folderPath.at(-1)?.name}"` : "Home"}
+            </p>
+          </div>
+        </div>
+      )}
       {/* Sticky header: the content always starts below it, whatever its height. On phones it
           is one line, with icon-only buttons. */}
       <div className={`sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b shadow-sm transition-transform duration-300 ${
@@ -516,7 +642,7 @@ export default function FileManager() {
         <div className="container mx-auto px-4 py-3 md:py-4 max-w-full lg:max-w-[80%]">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="truncate text-xl md:text-4xl font-bold md:mb-2">File Manager</h1>
+              <h1 className="truncate text-xl md:text-3xl lg:text-4xl font-bold md:mb-2">File Manager</h1>
               <p className="hidden md:block text-muted-foreground text-base">
                 Manage your documents and files
               </p>
@@ -528,20 +654,21 @@ export default function FileManager() {
                 aria-label="Upload files"
                 className="md:h-11 md:px-8"
               >
-                <Upload className="h-5 w-5 sm:mr-2" />
-                <span className="hidden sm:inline">{isUploading ? "Uploading..." : "Upload Files"}</span>
+                <Upload className="h-5 w-5 lg:mr-2" />
+                <span className="hidden lg:inline">{isUploading ? "Uploading..." : "Upload Files"}</span>
               </Button>
+              <ThemeToggle className="md:h-11" />
               {isAdmin && (
                 <Button asChild variant="outline" className="md:h-11 md:px-8">
                   <Link to="/admin" aria-label="Administration">
-                    <Shield className="h-5 w-5 sm:mr-2" />
-                    <span className="hidden sm:inline">Admin</span>
+                    <Shield className="h-5 w-5 lg:mr-2" />
+                    <span className="hidden lg:inline">Admin</span>
                   </Link>
                 </Button>
               )}
               <Button onClick={logout} variant="outline" aria-label="Logout" className="md:h-11 md:px-8">
-                <LogOut className="h-5 w-5 sm:mr-2" />
-                <span className="hidden sm:inline">Logout</span>
+                <LogOut className="h-5 w-5 lg:mr-2" />
+                <span className="hidden lg:inline">Logout</span>
               </Button>
             </div>
           </div>
@@ -636,24 +763,26 @@ export default function FileManager() {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           {browsingFolders ? (
             <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Folder path">
-              <button
-                type="button"
-                onClick={() => openFolder("")}
-                className={`flex items-center gap-1 hover:underline ${currentFolderUuid ? "" : "font-semibold"}`}
+              <DropCrumb
+                folderUuid=""
+                onOpen={() => openFolder("")}
+                onDropItems={interactions.onDropItems}
+                className={`flex items-center gap-1 ${currentFolderUuid ? "" : "font-semibold"}`}
               >
                 <Home className="h-4 w-4" />
                 Home
-              </button>
+              </DropCrumb>
               {folderPath.map((folder, index) => (
                 <span key={folder.uuid} className="flex items-center gap-1">
-                  <ChevronRight className="h-4 w-4 text-gray-400" />
-                  <button
-                    type="button"
-                    onClick={() => openFolder(folder.uuid)}
-                    className={`hover:underline ${index === folderPath.length - 1 ? "font-semibold" : ""}`}
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  <DropCrumb
+                    folderUuid={folder.uuid}
+                    onOpen={() => openFolder(folder.uuid)}
+                    onDropItems={interactions.onDropItems}
+                    className={index === folderPath.length - 1 ? "font-semibold" : ""}
                   >
                     {folder.name}
-                  </button>
+                  </DropCrumb>
                 </span>
               ))}
             </nav>
@@ -661,13 +790,13 @@ export default function FileManager() {
             <span />
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1 text-sm text-gray-600">
+            <label className="flex items-center gap-1 text-sm text-muted-foreground">
               <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only">Sort by</span>
               <select
                 value={sort}
                 onChange={(event) => changeSort(event.target.value as SortOrder)}
-                className="h-9 rounded-md border bg-white px-2 text-sm"
+                className="h-9 rounded-md border bg-card px-2 text-sm"
               >
                 {SORT_ORDERS.map((order) => (
                   <option key={order.value} value={order.value}>
@@ -732,6 +861,36 @@ export default function FileManager() {
           </div>
         )}
 
+        {/* Actions on the selected items */}
+        {selectedItems.length > 0 && (
+          <div className="sticky top-20 z-40 mb-4 flex flex-wrap items-center gap-2 rounded-lg border bg-card p-2 shadow-md">
+            <span className="px-2 text-sm font-medium">{selectedItems.length} selected</span>
+            <Button variant="ghost" size="sm" onClick={selectAll}>
+              Select all
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMoving({ items: selectedItems, from: browsingFolders ? currentFolderUuid : "" })}
+            >
+              <FolderInput className="mr-2 h-4 w-4" />
+              Move
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={trashManyMutation.isPending}
+              onClick={() => trashManyMutation.mutate(selectedItems)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Move to the trash
+            </Button>
+            <Button variant="ghost" size="sm" onClick={clearSelection} className="ml-auto" aria-label="Clear the selection">
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+
         {renderContent()}
 
         {/* Load More Button / Infinite Scroll Trigger */}
@@ -766,6 +925,8 @@ export default function FileManager() {
         file={previewFile}
         onClose={() => setPreviewFile(null)}
         onDownload={handleDownload}
+        files={files}
+        onNavigate={setPreviewFile}
       />
 
       <DeleteDialog
@@ -820,12 +981,12 @@ export default function FileManager() {
       />
 
       <MoveDialog
-        item={moving}
+        items={moving?.items ?? null}
         startFolderUuid={moving?.from ?? ""}
         error={moveMutation.error && errorMessage(moveMutation.error)}
         isPending={moveMutation.isPending}
         onConfirm={(folderUuid) =>
-          moving && moveMutation.mutate({ uuid: moving.uuid, isFolder: moving.isFolder, folderUuid })
+          moving && moveMutation.mutate({ items: moving.items, folderUuid })
         }
         onCancel={() => {
           setMoving(null);

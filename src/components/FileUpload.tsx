@@ -75,12 +75,12 @@ export function FileUpload({ onFilesSelected, disabled }: Readonly<FileUploadPro
       }}
       className={`
         border-2 border-dashed rounded-lg p-8 text-center transition-colors
-        ${isDragging ? "border-blue-500 bg-blue-50" : "border-gray-300 hover:border-gray-400"}
+        ${isDragging ? "border-blue-500 bg-blue-50" : "border-input hover:border-muted-foreground"}
         ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
       `}
     >
-      <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-      <p className="text-gray-600 mb-4">
+      <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+      <p className="text-muted-foreground mb-4">
         Drag and drop files here, or click to select files
       </p>
       <Button

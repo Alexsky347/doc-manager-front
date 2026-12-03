@@ -7,14 +7,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { DraggedItem } from "@/lib/dragItems";
 import { fileApi } from "@/services/fileService";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Folder, Home, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface MoveDialogProps {
-  readonly item: { name: string; uuid: string; isFolder: boolean } | null;
-  // Folder the item is in now: browsing starts there
+  // null: closed
+  readonly items: DraggedItem[] | null;
+  // Folder the items are in now ("" when they come from different folders): browsing starts there
   readonly startFolderUuid: string;
   readonly error?: string | null;
   readonly isPending?: boolean;
@@ -26,7 +28,7 @@ interface MoveDialogProps {
  * Lets the user browse the folder tree and pick a destination.
  */
 export function MoveDialog({
-  item,
+  items,
   startFolderUuid,
   error,
   isPending,
@@ -36,24 +38,26 @@ export function MoveDialog({
   const [folderUuid, setFolderUuid] = useState(startFolderUuid);
 
   useEffect(() => {
-    if (item) {
+    if (items) {
       setFolderUuid(startFolderUuid);
     }
-  }, [item, startFolderUuid]);
+  }, [items, startFolderUuid]);
 
   const { data, isLoading } = useQuery({
     queryKey: ["move-browse", folderUuid],
     queryFn: () => fileApi.listFiles({ folderUuid, limit: 1 }),
-    enabled: item !== null,
+    enabled: items !== null,
   });
-  // A folder cannot go into itself: hide it from the choices
-  const folders = (data?.folders ?? []).filter((folder) => !(item?.isFolder && folder.uuid === item.uuid));
+  // A folder cannot go into itself: hide moved folders from the choices
+  const moved = new Set((items ?? []).filter((item) => item.isFolder).map((item) => item.uuid));
+  const folders = (data?.folders ?? []).filter((folder) => !moved.has(folder.uuid));
+  const title = items?.length === 1 ? `Move "${items[0].name}"` : `Move ${items?.length ?? 0} items`;
 
   return (
-    <Dialog open={item !== null} onOpenChange={(open) => !open && onCancel()}>
+    <Dialog open={items !== null} onOpenChange={(open) => !open && onCancel()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="truncate pr-8">Move "{item?.name}"</DialogTitle>
+          <DialogTitle className="truncate pr-8">{title}</DialogTitle>
           <DialogDescription>Choose the destination folder.</DialogDescription>
         </DialogHeader>
 
@@ -64,7 +68,7 @@ export function MoveDialog({
           </button>
           {data?.path.map((folder) => (
             <span key={folder.uuid} className="flex items-center gap-1">
-              <ChevronRight className="h-4 w-4 text-gray-400" />
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
               <button type="button" className="hover:underline" onClick={() => setFolderUuid(folder.uuid)}>
                 {folder.name}
               </button>
@@ -76,14 +80,14 @@ export function MoveDialog({
           {isLoading ? (
             <Loader2 className="mx-auto my-6 h-6 w-6 animate-spin" />
           ) : folders.length === 0 ? (
-            <p className="p-4 text-sm text-gray-500">No sub-folder here.</p>
+            <p className="p-4 text-sm text-muted-foreground">No sub-folder here.</p>
           ) : (
             folders.map((folder) => (
               <button
                 key={folder.uuid}
                 type="button"
                 onClick={() => setFolderUuid(folder.uuid)}
-                className="flex w-full items-center gap-2 border-b px-3 py-2 text-left last:border-b-0 hover:bg-gray-50"
+                className="flex w-full items-center gap-2 border-b px-3 py-2 text-left last:border-b-0 hover:bg-muted"
               >
                 <Folder className="h-4 w-4 text-amber-500" />
                 <span className="truncate">{folder.name}</span>

@@ -50,7 +50,7 @@ export default function PublicSharePage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-2 p-4 text-center">
         <h1 className="text-2xl font-bold">Link unavailable</h1>
-        <p className="text-gray-600">This link does not exist, has expired, or was revoked.</p>
+        <p className="text-muted-foreground">This link does not exist, has expired, or was revoked.</p>
       </div>
     );
   }
@@ -66,7 +66,7 @@ export default function PublicSharePage() {
           <h1 className="truncate text-2xl font-bold" title={file.filename}>
             {file.filename}
           </h1>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             {formatFileSize(file.size)}
             {file.expiresAt && ` · link expires ${formatDate(Date.parse(file.expiresAt))}`}
           </p>
@@ -82,7 +82,7 @@ export default function PublicSharePage() {
       >
         {needsPassword && (
           <div className="flex min-w-60 flex-1 items-center gap-2">
-            <Lock className="h-4 w-4 shrink-0 text-gray-500" />
+            <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
             <Input
               type="password"
               placeholder="Password"

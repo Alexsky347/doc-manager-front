@@ -36,5 +36,5 @@ export function FileTypeIcon({ filename, className }: FileTypeIconProps) {
   const extension = filename.split(".").pop()?.toLowerCase() ?? "";
   const match = ICONS.find((entry) => entry.extensions.includes(extension));
   const Icon = match?.icon ?? File;
-  return <Icon className={cn(match?.color ?? "text-gray-400", className)} aria-hidden="true" />;
+  return <Icon className={cn(match?.color ?? "text-muted-foreground", className)} aria-hidden="true" />;
 }

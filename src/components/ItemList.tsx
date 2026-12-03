@@ -1,9 +1,11 @@
+import { useFolderDropTarget } from "@/hooks/useFolderDropTarget";
+import { setDraggedItems } from "@/lib/dragItems";
 import { formatDate, formatFileSize, formatRelativeDate } from "@/services/fileService";
 import type { FileData, FolderData } from "@/types/file";
 import { Download, Folder, RotateCcw, Trash2 } from "lucide-react";
 import { FileName } from "./FileName";
 import { FileTypeIcon } from "./FileTypeIcon";
-import { FileMenu, FolderMenu, type FileActions, type FolderActions } from "./ItemMenus";
+import { FileMenu, FolderMenu, type FileActions, type FolderActions, type ItemInteractions } from "./ItemMenus";
 import { Button } from "./ui/button";
 
 interface ItemListProps {
@@ -11,6 +13,7 @@ interface ItemListProps {
   readonly files: FileData[];
   readonly fileActions: FileActions;
   readonly folderActions: FolderActions;
+  readonly interactions?: ItemInteractions;
   readonly isDeleting: (uuid: string) => boolean;
 }
 
@@ -26,112 +29,175 @@ function Dates({ timestamp, deletedAt }: Readonly<{ timestamp: number; deletedAt
   );
 }
 
+function SelectBox({
+  name,
+  checked,
+  onChange,
+}: Readonly<{ name: string; checked: boolean; onChange: () => void }>) {
+  return (
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={onChange}
+      aria-label={`Select ${name}`}
+      className="h-4 w-4 shrink-0 accent-primary"
+    />
+  );
+}
+
+function FolderRow({
+  folder,
+  actions,
+  interactions,
+}: Readonly<{ folder: FolderData; actions: FolderActions; interactions?: ItemInteractions }>) {
+  const inTrash = folder.deleted_at > 0;
+  const item = { uuid: folder.uuid, name: folder.name, isFolder: true };
+  const selectable = interactions !== undefined && !inTrash;
+  const selected = selectable && (interactions?.isSelected(folder.uuid) ?? false);
+  const { isOver, dropProps } = useFolderDropTarget(folder.uuid, (target, items) =>
+    interactions?.onDropItems(target, items),
+  );
+
+  return (
+    <div
+      className={`${ROW} ${selected ? "bg-primary/5" : ""} ${isOver ? "bg-amber-500/15" : ""}`}
+      draggable={selectable}
+      onDragStart={(event) => interactions && setDraggedItems(event, interactions.dragPayload(item))}
+      {...(selectable ? dropProps : {})}
+    >
+      {selectable && (
+        <SelectBox name={folder.name} checked={selected} onChange={() => interactions?.onToggleSelect(item)} />
+      )}
+      <Folder className="h-6 w-6 shrink-0 text-amber-500" aria-hidden="true" />
+      <button
+        type="button"
+        disabled={inTrash}
+        onClick={() => actions.onOpen(folder)}
+        title={folder.name}
+        className="min-w-0 flex-1 truncate text-left font-medium hover:underline disabled:no-underline"
+      >
+        {folder.name}
+      </button>
+      <span className="hidden w-24 text-right text-sm text-muted-foreground sm:block">—</span>
+      <span className="hidden w-36 text-sm text-muted-foreground sm:block">
+        <Dates timestamp={folder.created_at} deletedAt={folder.deleted_at} />
+      </span>
+      <div className="flex w-auto shrink-0 justify-end gap-2 sm:w-40">
+        {inTrash ? (
+          <>
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(folder.uuid)} title="Restore">
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+            <Button variant="destructive" size="sm" onClick={() => actions.onPurge(folder.uuid)} title="Delete for good">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </>
+        ) : (
+          <FolderMenu folder={folder} actions={actions} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FileRow({
+  file,
+  actions,
+  interactions,
+  isDeleting,
+}: Readonly<{ file: FileData; actions: FileActions; interactions?: ItemInteractions; isDeleting: boolean }>) {
+  const inTrash = file.deleted_at > 0;
+  const item = { uuid: file.uuid, name: file.filename, isFolder: false };
+  const selectable = interactions !== undefined && !inTrash;
+  const selected = selectable && (interactions?.isSelected(file.uuid) ?? false);
+
+  return (
+    <div
+      className={`${ROW} ${selected ? "bg-primary/5" : ""}`}
+      draggable={selectable}
+      onDragStart={(event) => interactions && setDraggedItems(event, interactions.dragPayload(item))}
+    >
+      {selectable && (
+        <SelectBox name={file.filename} checked={selected} onChange={() => interactions?.onToggleSelect(item)} />
+      )}
+      <FileTypeIcon filename={file.filename} className="h-6 w-6 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={() => actions.onPreview(file)}
+          title={file.filename}
+          className="w-full text-left font-medium hover:underline"
+        >
+          <FileName name={file.filename} />
+        </button>
+        <p className="text-xs text-muted-foreground sm:hidden">
+          {formatFileSize(file.size)} · <Dates timestamp={file.last_modified} deletedAt={file.deleted_at} />
+        </p>
+      </div>
+      <span className="hidden w-24 text-right text-sm text-muted-foreground sm:block">{formatFileSize(file.size)}</span>
+      <span className="hidden w-36 text-sm text-muted-foreground sm:block">
+        <Dates timestamp={file.last_modified} deletedAt={file.deleted_at} />
+      </span>
+      <div className="flex w-auto shrink-0 justify-end gap-2 sm:w-40">
+        {inTrash ? (
+          <>
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title="Restore">
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={isDeleting}
+              onClick={() => actions.onPurge(file.uuid)}
+              title="Delete for good"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => actions.onDownload(file.uuid)}
+              title="Download"
+              className="hidden sm:inline-flex"
+            >
+              <Download className="h-4 w-4" />
+            </Button>
+            <FileMenu file={file} actions={actions} isDeleting={isDeleting} />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /**
  * Compact view: one row per folder or file. On phones, size and date go under the name.
  */
-export function ItemList({ folders, files, fileActions, folderActions, isDeleting }: Readonly<ItemListProps>) {
+export function ItemList({ folders, files, fileActions, folderActions, interactions, isDeleting }: Readonly<ItemListProps>) {
   return (
-    <div className="overflow-hidden rounded-lg border bg-white">
-      <div className={`${ROW} hidden bg-gray-50 text-xs font-medium uppercase text-gray-500 sm:flex`}>
+    <div className="overflow-hidden rounded-lg border bg-card">
+      <div className={`${ROW} hidden bg-muted text-xs font-medium uppercase text-muted-foreground sm:flex`}>
         <span className="w-6 shrink-0" />
         <span className="flex-1">Name</span>
         <span className="w-24 text-right">Size</span>
         <span className="w-36">Modified</span>
         <span className="w-40" />
       </div>
-
-      {folders.map((folder) => {
-        const inTrash = folder.deleted_at > 0;
-        return (
-          <div key={folder.uuid} className={ROW}>
-            <Folder className="h-6 w-6 shrink-0 text-amber-500" aria-hidden="true" />
-            <button
-              type="button"
-              disabled={inTrash}
-              onClick={() => folderActions.onOpen(folder)}
-              title={folder.name}
-              className="min-w-0 flex-1 truncate text-left font-medium hover:underline disabled:no-underline"
-            >
-              {folder.name}
-            </button>
-            <span className="hidden w-24 text-right text-sm text-gray-500 sm:block">—</span>
-            <span className="hidden w-36 text-sm text-gray-500 sm:block">
-              <Dates timestamp={folder.created_at} deletedAt={folder.deleted_at} />
-            </span>
-            <div className="flex w-auto shrink-0 justify-end gap-2 sm:w-40">
-              {inTrash ? (
-                <>
-                  <Button variant="outline" size="sm" onClick={() => folderActions.onRestore(folder.uuid)} title="Restore">
-                    <RotateCcw className="h-4 w-4" />
-                  </Button>
-                  <Button variant="destructive" size="sm" onClick={() => folderActions.onPurge(folder.uuid)} title="Delete for good">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </>
-              ) : (
-                <FolderMenu folder={folder} actions={folderActions} />
-              )}
-            </div>
-          </div>
-        );
-      })}
-
-      {files.map((file) => {
-        const inTrash = file.deleted_at > 0;
-        return (
-          <div key={file.uuid} className={ROW}>
-            <FileTypeIcon filename={file.filename} className="h-6 w-6 shrink-0" />
-            <div className="min-w-0 flex-1">
-              <button
-                type="button"
-                onClick={() => fileActions.onPreview(file)}
-                title={file.filename}
-                className="w-full text-left font-medium hover:underline"
-              >
-                <FileName name={file.filename} />
-              </button>
-              <p className="text-xs text-gray-500 sm:hidden">
-                {formatFileSize(file.size)} · <Dates timestamp={file.last_modified} deletedAt={file.deleted_at} />
-              </p>
-            </div>
-            <span className="hidden w-24 text-right text-sm text-gray-500 sm:block">{formatFileSize(file.size)}</span>
-            <span className="hidden w-36 text-sm text-gray-500 sm:block">
-              <Dates timestamp={file.last_modified} deletedAt={file.deleted_at} />
-            </span>
-            <div className="flex w-auto shrink-0 justify-end gap-2 sm:w-40">
-              {inTrash ? (
-                <>
-                  <Button variant="outline" size="sm" onClick={() => fileActions.onRestore(file.uuid)} title="Restore">
-                    <RotateCcw className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    disabled={isDeleting(file.uuid)}
-                    onClick={() => fileActions.onPurge(file.uuid)}
-                    title="Delete for good"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fileActions.onDownload(file.uuid)}
-                    title="Download"
-                    className="hidden sm:inline-flex"
-                  >
-                    <Download className="h-4 w-4" />
-                  </Button>
-                  <FileMenu file={file} actions={fileActions} isDeleting={isDeleting(file.uuid)} />
-                </>
-              )}
-            </div>
-          </div>
-        );
-      })}
+      {folders.map((folder) => (
+        <FolderRow key={folder.uuid} folder={folder} actions={folderActions} interactions={interactions} />
+      ))}
+      {files.map((file) => (
+        <FileRow
+          key={file.uuid}
+          file={file}
+          actions={fileActions}
+          interactions={interactions}
+          isDeleting={isDeleting(file.uuid)}
+        />
+      ))}
     </div>
   );
 }

@@ -16,7 +16,7 @@ export function UploadPanel({ uploads, onDismiss }: Readonly<UploadPanelProps>) 
   }
 
   return (
-    <div className="fixed bottom-4 right-4 left-4 z-40 max-h-72 overflow-y-auto rounded-lg border bg-white p-3 shadow-lg sm:left-auto sm:w-96">
+    <div className="fixed bottom-4 right-4 left-4 z-40 max-h-72 overflow-y-auto rounded-lg border bg-card p-3 shadow-lg sm:left-auto sm:w-96">
       <p className="mb-2 text-sm font-semibold">Uploads</p>
       <ul className="space-y-3">
         {uploads.map((item) => {
@@ -27,12 +27,12 @@ export function UploadPanel({ uploads, onDismiss }: Readonly<UploadPanelProps>) 
                 {item.status === "done" && <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />}
                 {item.status === "error" && <XCircle className="h-4 w-4 shrink-0 text-red-600" />}
                 {(item.status === "uploading" || item.status === "queued") && (
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gray-500" />
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
                 )}
                 <span className="min-w-0 flex-1 truncate" title={item.name}>
                   {item.name}
                 </span>
-                <span className="shrink-0 text-xs text-gray-500">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {item.status === "queued" ? "Waiting" : item.status === "error" ? "Failed" : `${percent}%`}
                 </span>
                 {(item.status === "done" || item.status === "error") && (
@@ -40,14 +40,14 @@ export function UploadPanel({ uploads, onDismiss }: Readonly<UploadPanelProps>) 
                     type="button"
                     onClick={() => onDismiss(item.id)}
                     aria-label={`Hide ${item.name}`}
-                    className="shrink-0 text-gray-400 hover:text-gray-700"
+                    className="shrink-0 text-muted-foreground hover:text-foreground"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 )}
               </div>
               {item.status !== "error" ? (
-                <div className="mt-1 h-1.5 overflow-hidden rounded bg-gray-100">
+                <div className="mt-1 h-1.5 overflow-hidden rounded bg-muted">
                   <div
                     className={`h-full rounded transition-all ${item.status === "done" ? "bg-green-600" : "bg-primary"}`}
                     style={{ width: `${percent}%` }}
@@ -59,7 +59,7 @@ export function UploadPanel({ uploads, onDismiss }: Readonly<UploadPanelProps>) 
                 </p>
               )}
               {item.status === "uploading" && (
-                <p className="mt-0.5 text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {formatFileSize(item.loaded)} / {formatFileSize(item.size)}
                 </p>
               )}
