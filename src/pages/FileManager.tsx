@@ -1,15 +1,18 @@
 import { DeleteDialog } from "@/components/DeleteDialog";
 import { FileCard } from "@/components/FileCard";
+import { FolderCard } from "@/components/FolderCard";
+import { FolderNameDialog } from "@/components/FolderNameDialog";
 import { FileUpload } from "@/components/FileUpload";
+import { MoveDialog } from "@/components/MoveDialog";
 import { PreviewDialog } from "@/components/PreviewDialog";
 import { RenameDialog } from "@/components/RenameDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/useAuth";
 import { fileApi } from "@/services/fileService";
-import type { FileData } from "@/types/file";
+import type { FileData, FolderData } from "@/types/file";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Image as ImageIcon, Loader2, LogOut, Search, Trash2, Upload, X } from "lucide-react";
+import { ChevronRight, FileText, FolderPlus, Home, Image as ImageIcon, Loader2, LogOut, Search, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const ALL = "all";
@@ -77,6 +80,13 @@ export default function FileManager() {
   // File to delete for good, from the trash
   const [purgingFileUuid, setPurgingFileUuid] = useState<string | null>(null);
   const [emptyTrashOpen, setEmptyTrashOpen] = useState(false);
+  // Folder shown in the "All Files" view, "" for the root
+  const [currentFolderUuid, setCurrentFolderUuid] = useState("");
+  const [newFolderOpen, setNewFolderOpen] = useState(false);
+  const [renamingFolder, setRenamingFolder] = useState<FolderData | null>(null);
+  const [deletingFolder, setDeletingFolder] = useState<FolderData | null>(null);
+  const [purgingFolderUuid, setPurgingFolderUuid] = useState<string | null>(null);
+  const [moving, setMoving] = useState<{ name: string; uuid: string; isFolder: boolean; from: string } | null>(null);
   const [fileFilter, setFileFilter] = useState<FileFilter>(ALL);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
@@ -102,12 +112,13 @@ export default function FileManager() {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ["files", debouncedSearchQuery, fileFilter],
+    queryKey: ["files", debouncedSearchQuery, fileFilter, currentFolderUuid],
     queryFn: ({ pageParam }) =>
       fileApi.listFiles({
         search: debouncedSearchQuery,
         filter: fileFilter === TRASH ? ALL : fileFilter,
         trash: fileFilter === TRASH,
+        folderUuid: currentFolderUuid,
         lastUuid: pageParam,
         limit: 20,
       }),
@@ -122,6 +133,11 @@ export default function FileManager() {
 
   // Flatten all pages into a single array
   const files = data?.pages.flatMap((page) => page.files) ?? [];
+  // Folders come with the first page only
+  const folders = data?.pages[0]?.folders ?? [];
+  const folderPath = data?.pages[0]?.path ?? [];
+  // Folder navigation applies to the plain "All Files" view; search and filters look everywhere
+  const browsingFolders = fileFilter === ALL && !debouncedSearchQuery;
 
   // Fetch file counts
   const { data: counts } = useQuery({
@@ -194,6 +210,58 @@ export default function FileManager() {
     },
   });
 
+  const createFolderMutation = useMutation({
+    mutationFn: fileApi.createFolder,
+    onSuccess: () => {
+      invalidateFiles();
+      setNewFolderOpen(false);
+    },
+  });
+
+  const renameFolderMutation = useMutation({
+    mutationFn: fileApi.renameFolder,
+    onSuccess: () => {
+      invalidateFiles();
+      setRenamingFolder(null);
+    },
+  });
+
+  const deleteFolderMutation = useMutation({
+    mutationFn: fileApi.deleteFolder,
+    onSuccess: () => {
+      invalidateFiles();
+      setDeletingFolder(null);
+    },
+  });
+
+  const restoreFolderMutation = useMutation({
+    mutationFn: fileApi.restoreFolder,
+    onSuccess: invalidateFiles,
+  });
+
+  const purgeFolderMutation = useMutation({
+    mutationFn: fileApi.purgeFolder,
+    onSuccess: () => {
+      invalidateFiles();
+      setPurgingFolderUuid(null);
+    },
+  });
+
+  const moveMutation = useMutation({
+    mutationFn: ({ uuid, isFolder, folderUuid }: { uuid: string; isFolder: boolean; folderUuid: string }) =>
+      isFolder ? fileApi.moveFolder({ uuid, folderUuid }) : fileApi.moveFile({ uuid, folderUuid }),
+    onSuccess: () => {
+      invalidateFiles();
+      setMoving(null);
+    },
+  });
+
+  const openFolder = (uuid: string) => {
+    setCurrentFolderUuid(uuid);
+    setFileFilter(ALL);
+    setSearchQuery("");
+  };
+
   const renameMutation = useMutation({
     mutationFn: ({ uuid, newFilename }: { uuid: string; newFilename: string }) =>
       fileApi.renameFile(uuid, newFilename),
@@ -207,7 +275,7 @@ export default function FileManager() {
 
   const handleFilesSelected = async (selectedFiles: File[]) => {
     for (const file of selectedFiles) {
-      await uploadMutation.mutateAsync(file);
+      await uploadMutation.mutateAsync({ file, folderUuid: browsingFolders ? currentFolderUuid : "" });
     }
     setUploadOpen(false);
   };
@@ -216,7 +284,7 @@ export default function FileManager() {
     const selectedFiles = Array.from(e.target.files || []);
     if (selectedFiles.length > 0) {
       for (const file of selectedFiles) {
-        await uploadMutation.mutateAsync(file);
+        await uploadMutation.mutateAsync({ file, folderUuid: browsingFolders ? currentFolderUuid : "" });
       }
     }
     // Reset input
@@ -270,7 +338,9 @@ export default function FileManager() {
       );
     }
 
-    if (files.length === 0 && fileFilter === TRASH && !searchQuery) {
+    const isEmpty = files.length === 0 && folders.length === 0;
+
+    if (isEmpty && fileFilter === TRASH && !searchQuery) {
       return (
         <div className="text-center py-20">
           <p className="text-muted-foreground text-lg">The trash is empty</p>
@@ -278,7 +348,7 @@ export default function FileManager() {
       );
     }
 
-    if (files.length === 0 && (searchQuery || fileFilter !== ALL)) {
+    if (isEmpty && (searchQuery || fileFilter !== ALL)) {
       return (
         <div className="text-center py-20">
           <p className="text-muted-foreground text-lg">
@@ -289,7 +359,15 @@ export default function FileManager() {
       );
     }
 
-    if (files.length === 0) {
+    if (isEmpty && currentFolderUuid) {
+      return (
+        <div className="text-center py-20">
+          <p className="text-muted-foreground text-lg">This folder is empty</p>
+        </div>
+      );
+    }
+
+    if (isEmpty) {
       return (
         <div className="text-center py-20">
           <p className="text-muted-foreground text-lg mb-4">No files yet</p>
@@ -303,6 +381,18 @@ export default function FileManager() {
 
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {folders.map((folder) => (
+          <FolderCard
+            key={folder.uuid}
+            folder={folder}
+            onOpen={(opened) => openFolder(opened.uuid)}
+            onRename={setRenamingFolder}
+            onMove={(moved) => setMoving({ name: moved.name, uuid: moved.uuid, isFolder: true, from: moved.parent_uuid })}
+            onDelete={setDeletingFolder}
+            onRestore={(uuid) => restoreFolderMutation.mutate(uuid)}
+            onPurge={setPurgingFolderUuid}
+          />
+        ))}
         {files.map((file) => (
           <FileCard
             key={file.uuid}
@@ -311,6 +401,7 @@ export default function FileManager() {
             onDownload={handleDownload}
             onPreview={setPreviewFile}
             onRename={handleRename}
+            onMove={(moved) => setMoving({ name: moved.filename, uuid: moved.uuid, isFolder: false, from: moved.folder_uuid })}
             onRestore={(uuid) => restoreMutation.mutate(uuid)}
             onPurge={setPurgingFileUuid}
             isDeleting={
@@ -438,6 +529,38 @@ export default function FileManager() {
           )}
         </div>
 
+        {/* Breadcrumb of the folder being browsed */}
+        {browsingFolders && (
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Folder path">
+              <button
+                type="button"
+                onClick={() => openFolder("")}
+                className={`flex items-center gap-1 hover:underline ${currentFolderUuid ? "" : "font-semibold"}`}
+              >
+                <Home className="h-4 w-4" />
+                Home
+              </button>
+              {folderPath.map((folder, index) => (
+                <span key={folder.uuid} className="flex items-center gap-1">
+                  <ChevronRight className="h-4 w-4 text-gray-400" />
+                  <button
+                    type="button"
+                    onClick={() => openFolder(folder.uuid)}
+                    className={`hover:underline ${index === folderPath.length - 1 ? "font-semibold" : ""}`}
+                  >
+                    {folder.name}
+                  </button>
+                </span>
+              ))}
+            </nav>
+            <Button variant="outline" size="sm" onClick={() => setNewFolderOpen(true)}>
+              <FolderPlus className="mr-2 h-4 w-4" />
+              New folder
+            </Button>
+          </div>
+        )}
+
         {/* Hidden file input for mobile */}
         <input
           ref={fileInputRef}
@@ -527,6 +650,67 @@ export default function FileManager() {
         description={`The ${counts?.trash ?? 0} file(s) in the trash will be deleted permanently. This cannot be undone.`}
         confirmLabel="Empty trash"
         isLoading={emptyTrashMutation.isPending}
+      />
+
+      <FolderNameDialog
+        open={newFolderOpen}
+        title="New folder"
+        confirmLabel="Create"
+        error={createFolderMutation.error?.message}
+        isPending={createFolderMutation.isPending}
+        onConfirm={(name) => createFolderMutation.mutate({ name, parentUuid: currentFolderUuid })}
+        onCancel={() => {
+          setNewFolderOpen(false);
+          createFolderMutation.reset();
+        }}
+      />
+
+      <FolderNameDialog
+        open={renamingFolder !== null}
+        title="Rename folder"
+        confirmLabel="Rename"
+        initialName={renamingFolder?.name}
+        error={renameFolderMutation.error?.message}
+        isPending={renameFolderMutation.isPending}
+        onConfirm={(name) => renamingFolder && renameFolderMutation.mutate({ uuid: renamingFolder.uuid, name })}
+        onCancel={() => {
+          setRenamingFolder(null);
+          renameFolderMutation.reset();
+        }}
+      />
+
+      <MoveDialog
+        item={moving}
+        startFolderUuid={moving?.from ?? ""}
+        error={moveMutation.error?.message}
+        isPending={moveMutation.isPending}
+        onConfirm={(folderUuid) =>
+          moving && moveMutation.mutate({ uuid: moving.uuid, isFolder: moving.isFolder, folderUuid })
+        }
+        onCancel={() => {
+          setMoving(null);
+          moveMutation.reset();
+        }}
+      />
+
+      <DeleteDialog
+        open={deletingFolder !== null}
+        onOpenChange={(open) => !open && setDeletingFolder(null)}
+        onConfirm={() => deletingFolder && deleteFolderMutation.mutate(deletingFolder.uuid)}
+        title={`Move "${deletingFolder?.name}" to the trash?`}
+        description="The folder and everything in it go to the trash. Restoring the folder brings its content back. Everything is deleted for good after 30 days."
+        confirmLabel="Move to trash"
+        isLoading={deleteFolderMutation.isPending}
+      />
+
+      <DeleteDialog
+        open={purgingFolderUuid !== null}
+        onOpenChange={(open) => !open && setPurgingFolderUuid(null)}
+        onConfirm={() => purgingFolderUuid && purgeFolderMutation.mutate(purgingFolderUuid)}
+        title="Delete this folder for good?"
+        description="The folder and everything that was deleted with it will be deleted permanently. This cannot be undone."
+        confirmLabel="Delete for good"
+        isLoading={purgeFolderMutation.isPending}
       />
 
       <RenameDialog

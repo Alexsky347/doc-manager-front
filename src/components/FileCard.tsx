@@ -1,6 +1,6 @@
 import { formatDate, formatFileSize, getFileIcon, isImageFile } from "@/services/fileService";
 import type { FileData } from "@/types/file";
-import { Download, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Download, FolderInput, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 
@@ -10,6 +10,7 @@ interface FileCardProps {
   readonly onDownload: (uuid: string) => void;
   readonly onPreview: (file: FileData) => void;
   readonly onRename: (uuid: string, currentFilename: string) => void;
+  readonly onMove: (file: FileData) => void;
   readonly onRestore: (uuid: string) => void;
   readonly onPurge: (uuid: string) => void;
   readonly isDeleting?: boolean;
@@ -21,6 +22,7 @@ export function FileCard({
   onDownload,
   onPreview,
   onRename,
+  onMove,
   onRestore,
   onPurge,
   isDeleting,
@@ -107,6 +109,14 @@ export function FileCard({
               title="Rename"
             >
               <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onMove(file)}
+              title="Move"
+            >
+              <FolderInput className="h-4 w-4" />
             </Button>
             <Button
               variant="destructive"

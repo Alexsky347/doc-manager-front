@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file file_service.proto.
  */
 export const file_file_service: GenFile = /*@__PURE__*/
-  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SK2NvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8iTgoWQ3JlYXRlVXBsb2FkVXJsUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCRIMCgRzaXplGAIgASgDEhQKDGNvbnRlbnRfdHlwZRgDIAEoCSKHAQoXQ3JlYXRlVXBsb2FkVXJsUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEgwKBHV1aWQYAyABKAkSEgoKdXBsb2FkX3VybBgEIAEoCRIUCgxjb250ZW50X3R5cGUYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoAyI1ChVHZXREb3dubG9hZFVybFJlcXVlc3QSDAoEdXVpZBgBIAEoCRIOCgZpbmxpbmUYAiABKAgiRwoWR2V0RG93bmxvYWRVcmxSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSCwoDdXJsGAMgASgJIiEKEUZpbGVEZWxldGVSZXF1ZXN0EgwKBHV1aWQYASABKAkiFwoHRmlsZVJlZhIMCgR1dWlkGAEgASgJIhMKEUVtcHR5VHJhc2hSZXF1ZXN0IjYKEUZpbGVSZW5hbWVSZXF1ZXN0EgwKBHV1aWQYASABKAkSEwoLbmV3RmlsZW5hbWUYAiABKAkiOQoVRmlsZU9wZXJhdGlvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSJ5ChRMaXN0VXNlckZpbGVzUmVxdWVzdBIQCgh1c2VybmFtZRgBIAEoCRIOCgZzZWFyY2gYAiABKAkSDgoGZmlsdGVyGAMgASgJEhEKCWxhc3RfdXVpZBgEIAEoCRINCgVsaW1pdBgFIAEoBRINCgV0cmFzaBgGIAEoCCKKAQoIRmlsZUluZm8SEwoLb2JqZWN0X25hbWUYASABKAkSEAoIZmlsZW5hbWUYAiABKAkSDAoEc2l6ZRgDIAEoAxIVCg1sYXN0X21vZGlmaWVkGAQgASgDEhAKCGZpbGVfdXJsGAUgASgJEgwKBHV1aWQYBiABKAkSEgoKZGVsZXRlZF9hdBgHIAEoAyKRAQoVTGlzdFVzZXJGaWxlc1Jlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCRJECgVmaWxlcxgDIAMoCzI1LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZUluZm8SEAoIaGFzX21vcmUYBCABKAgiJgoUR2V0RmlsZUNvdW50c1JlcXVlc3QSDgoGc2VhcmNoGAEgASgJIlgKFUdldEZpbGVDb3VudHNSZXNwb25zZRINCgV0b3RhbBgBIAEoBRIOCgZpbWFnZXMYAiABKAUSEQoJZG9jdW1lbnRzGAMgASgFEg0KBXRyYXNoGAQgASgFMtELCgtGaWxlU2VydmljZRKcAQoPQ3JlYXRlVXBsb2FkVXJsEkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVVcGxvYWRVcmxSZXF1ZXN0GkQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVVcGxvYWRVcmxSZXNwb25zZRKJAQoNQ29uZmlybVVwbG9hZBI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpkBCg5HZXREb3dubG9hZFVybBJCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RG93bmxvYWRVcmxSZXF1ZXN0GkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXREb3dubG9hZFVybFJlc3BvbnNlEpABCgpEZWxldGVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlRGVsZXRlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEocBCgtSZXN0b3JlRmlsZRI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEoUBCglQdXJnZUZpbGUSNC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZWYaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKQAQoKRW1wdHlUcmFzaBI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRW1wdHlUcmFzaFJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKQAQoKUmVuYW1lRmlsZRI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlbmFtZVJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKWAQoNTGlzdFVzZXJGaWxlcxJBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTGlzdFVzZXJGaWxlc1JlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkxpc3RVc2VyRmlsZXNSZXNwb25zZRKWAQoNR2V0RmlsZUNvdW50cxJBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RmlsZUNvdW50c1JlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkdldEZpbGVDb3VudHNSZXNwb25zZUIlChJpby5xdWFya3VzLmV4YW1wbGVCDUZpbGVJbmZvUHJvdG9QAWIGcHJvdG8z");
+  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SK2NvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8iYwoWQ3JlYXRlVXBsb2FkVXJsUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCRIMCgRzaXplGAIgASgDEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRITCgtmb2xkZXJfdXVpZBgEIAEoCSKHAQoXQ3JlYXRlVXBsb2FkVXJsUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEgwKBHV1aWQYAyABKAkSEgoKdXBsb2FkX3VybBgEIAEoCRIUCgxjb250ZW50X3R5cGUYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoAyI1ChVHZXREb3dubG9hZFVybFJlcXVlc3QSDAoEdXVpZBgBIAEoCRIOCgZpbmxpbmUYAiABKAgiRwoWR2V0RG93bmxvYWRVcmxSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSCwoDdXJsGAMgASgJIiEKEUZpbGVEZWxldGVSZXF1ZXN0EgwKBHV1aWQYASABKAkiFwoHRmlsZVJlZhIMCgR1dWlkGAEgASgJIhMKEUVtcHR5VHJhc2hSZXF1ZXN0IjYKEUZpbGVSZW5hbWVSZXF1ZXN0EgwKBHV1aWQYASABKAkSEwoLbmV3RmlsZW5hbWUYAiABKAkiOQoVRmlsZU9wZXJhdGlvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSKOAQoUTGlzdFVzZXJGaWxlc1JlcXVlc3QSEAoIdXNlcm5hbWUYASABKAkSDgoGc2VhcmNoGAIgASgJEg4KBmZpbHRlchgDIAEoCRIRCglsYXN0X3V1aWQYBCABKAkSDQoFbGltaXQYBSABKAUSDQoFdHJhc2gYBiABKAgSEwoLZm9sZGVyX3V1aWQYByABKAkinwEKCEZpbGVJbmZvEhMKC29iamVjdF9uYW1lGAEgASgJEhAKCGZpbGVuYW1lGAIgASgJEgwKBHNpemUYAyABKAMSFQoNbGFzdF9tb2RpZmllZBgEIAEoAxIQCghmaWxlX3VybBgFIAEoCRIMCgR1dWlkGAYgASgJEhIKCmRlbGV0ZWRfYXQYByABKAMSEwoLZm9sZGVyX3V1aWQYCCABKAkiogIKFUxpc3RVc2VyRmlsZXNSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSRAoFZmlsZXMYAyADKAsyNS5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVJbmZvEhAKCGhhc19tb3JlGAQgASgIEkgKB2ZvbGRlcnMYBSADKAsyNy5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZvbGRlckluZm8SRQoEcGF0aBgGIAMoCzI3LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRm9sZGVySW5mbyImChRHZXRGaWxlQ291bnRzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkiWAoVR2V0RmlsZUNvdW50c1Jlc3BvbnNlEg0KBXRvdGFsGAEgASgFEg4KBmltYWdlcxgCIAEoBRIRCglkb2N1bWVudHMYAyABKAUSDQoFdHJhc2gYBCABKAUiZQoKRm9sZGVySW5mbxIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLcGFyZW50X3V1aWQYAyABKAkSEgoKY3JlYXRlZF9hdBgEIAEoAxISCgpkZWxldGVkX2F0GAUgASgDIjgKE0NyZWF0ZUZvbGRlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgtwYXJlbnRfdXVpZBgCIAEoCSKBAQoUQ3JlYXRlRm9sZGVyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEkcKBmZvbGRlchgDIAEoCzI3LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRm9sZGVySW5mbyIxChNSZW5hbWVGb2xkZXJSZXF1ZXN0EgwKBHV1aWQYASABKAkSDAoEbmFtZRgCIAEoCSIwCgtNb3ZlUmVxdWVzdBIMCgR1dWlkGAEgASgJEhMKC2ZvbGRlcl91dWlkGAIgASgJMrcTCgtGaWxlU2VydmljZRKcAQoPQ3JlYXRlVXBsb2FkVXJsEkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVVcGxvYWRVcmxSZXF1ZXN0GkQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVVcGxvYWRVcmxSZXNwb25zZRKJAQoNQ29uZmlybVVwbG9hZBI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpkBCg5HZXREb3dubG9hZFVybBJCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RG93bmxvYWRVcmxSZXF1ZXN0GkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXREb3dubG9hZFVybFJlc3BvbnNlEpABCgpEZWxldGVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlRGVsZXRlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEocBCgtSZXN0b3JlRmlsZRI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEoUBCglQdXJnZUZpbGUSNC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZWYaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKQAQoKRW1wdHlUcmFzaBI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRW1wdHlUcmFzaFJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKQAQoKUmVuYW1lRmlsZRI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlbmFtZVJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKWAQoNTGlzdFVzZXJGaWxlcxJBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTGlzdFVzZXJGaWxlc1JlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkxpc3RVc2VyRmlsZXNSZXNwb25zZRKWAQoNR2V0RmlsZUNvdW50cxJBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RmlsZUNvdW50c1JlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkdldEZpbGVDb3VudHNSZXNwb25zZRKTAQoMQ3JlYXRlRm9sZGVyEkAuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVGb2xkZXJSZXF1ZXN0GkEuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVGb2xkZXJSZXNwb25zZRKUAQoMUmVuYW1lRm9sZGVyEkAuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5SZW5hbWVGb2xkZXJSZXF1ZXN0GkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USiAEKDERlbGV0ZUZvbGRlchI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEokBCg1SZXN0b3JlRm9sZGVyEjQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlUmVmGkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2UShwEKC1B1cmdlRm9sZGVyEjQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlUmVmGkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USiAEKCE1vdmVGaWxlEjguY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5Nb3ZlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEooBCgpNb3ZlRm9sZGVyEjguY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5Nb3ZlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlQiUKEmlvLnF1YXJrdXMuZXhhbXBsZUINRmlsZUluZm9Qcm90b1ABYgZwcm90bzM");
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.CreateUploadUrlRequest
@@ -34,6 +34,13 @@ export type CreateUploadUrlRequest = Message<"com.document.manager.backend.grpc.
    * @generated from field: string content_type = 3;
    */
   contentType: string;
+
+  /**
+   * destination folder, empty: the root
+   *
+   * @generated from field: string folder_uuid = 4;
+   */
+  folderUuid: string;
 };
 
 /**
@@ -278,6 +285,13 @@ export type ListUserFilesRequest = Message<"com.document.manager.backend.grpc.fi
    * @generated from field: bool trash = 6;
    */
   trash: boolean;
+
+  /**
+   * folder to list, empty: the root (ignored with search, filter or trash)
+   *
+   * @generated from field: string folder_uuid = 7;
+   */
+  folderUuid: string;
 };
 
 /**
@@ -329,6 +343,13 @@ export type FileInfo = Message<"com.document.manager.backend.grpc.file_info.File
    * @generated from field: int64 deleted_at = 7;
    */
   deletedAt: bigint;
+
+  /**
+   * empty at the root
+   *
+   * @generated from field: string folder_uuid = 8;
+   */
+  folderUuid: string;
 };
 
 /**
@@ -363,6 +384,20 @@ export type ListUserFilesResponse = Message<"com.document.manager.backend.grpc.f
    * @generated from field: bool has_more = 4;
    */
   hasMore: boolean;
+
+  /**
+   * sub-folders (or trashed folders), on the first page only
+   *
+   * @generated from field: repeated com.document.manager.backend.grpc.file_info.FolderInfo folders = 5;
+   */
+  folders: FolderInfo[];
+
+  /**
+   * from the root down to the listed folder
+   *
+   * @generated from field: repeated com.document.manager.backend.grpc.file_info.FolderInfo path = 6;
+   */
+  path: FolderInfo[];
 };
 
 /**
@@ -424,6 +459,148 @@ export type GetFileCountsResponse = Message<"com.document.manager.backend.grpc.f
  */
 export const GetFileCountsResponseSchema: GenMessage<GetFileCountsResponse> = /*@__PURE__*/
   messageDesc(file_file_service, 13);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.FolderInfo
+ */
+export type FolderInfo = Message<"com.document.manager.backend.grpc.file_info.FolderInfo"> & {
+  /**
+   * @generated from field: string uuid = 1;
+   */
+  uuid: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * empty at the root
+   *
+   * @generated from field: string parent_uuid = 3;
+   */
+  parentUuid: string;
+
+  /**
+   * timestamp in milliseconds
+   *
+   * @generated from field: int64 created_at = 4;
+   */
+  createdAt: bigint;
+
+  /**
+   * timestamp in milliseconds, 0 when not in the trash
+   *
+   * @generated from field: int64 deleted_at = 5;
+   */
+  deletedAt: bigint;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.FolderInfo.
+ * Use `create(FolderInfoSchema)` to create a new message.
+ */
+export const FolderInfoSchema: GenMessage<FolderInfo> = /*@__PURE__*/
+  messageDesc(file_file_service, 14);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.CreateFolderRequest
+ */
+export type CreateFolderRequest = Message<"com.document.manager.backend.grpc.file_info.CreateFolderRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * empty: at the root
+   *
+   * @generated from field: string parent_uuid = 2;
+   */
+  parentUuid: string;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.CreateFolderRequest.
+ * Use `create(CreateFolderRequestSchema)` to create a new message.
+ */
+export const CreateFolderRequestSchema: GenMessage<CreateFolderRequest> = /*@__PURE__*/
+  messageDesc(file_file_service, 15);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.CreateFolderResponse
+ */
+export type CreateFolderResponse = Message<"com.document.manager.backend.grpc.file_info.CreateFolderResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+
+  /**
+   * @generated from field: com.document.manager.backend.grpc.file_info.FolderInfo folder = 3;
+   */
+  folder?: FolderInfo;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.CreateFolderResponse.
+ * Use `create(CreateFolderResponseSchema)` to create a new message.
+ */
+export const CreateFolderResponseSchema: GenMessage<CreateFolderResponse> = /*@__PURE__*/
+  messageDesc(file_file_service, 16);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.RenameFolderRequest
+ */
+export type RenameFolderRequest = Message<"com.document.manager.backend.grpc.file_info.RenameFolderRequest"> & {
+  /**
+   * @generated from field: string uuid = 1;
+   */
+  uuid: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.RenameFolderRequest.
+ * Use `create(RenameFolderRequestSchema)` to create a new message.
+ */
+export const RenameFolderRequestSchema: GenMessage<RenameFolderRequest> = /*@__PURE__*/
+  messageDesc(file_file_service, 17);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.MoveRequest
+ */
+export type MoveRequest = Message<"com.document.manager.backend.grpc.file_info.MoveRequest"> & {
+  /**
+   * file or folder to move
+   *
+   * @generated from field: string uuid = 1;
+   */
+  uuid: string;
+
+  /**
+   * destination, empty: the root
+   *
+   * @generated from field: string folder_uuid = 2;
+   */
+  folderUuid: string;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.MoveRequest.
+ * Use `create(MoveRequestSchema)` to create a new message.
+ */
+export const MoveRequestSchema: GenMessage<MoveRequest> = /*@__PURE__*/
+  messageDesc(file_file_service, 18);
 
 /**
  * @generated from service com.document.manager.backend.grpc.file_info.FileService
@@ -516,6 +693,66 @@ export const FileService: GenService<{
     methodKind: "unary";
     input: typeof GetFileCountsRequestSchema;
     output: typeof GetFileCountsResponseSchema;
+  },
+  /**
+   * Folders. Deleting a folder puts its whole content in the trash with it.
+   *
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.CreateFolder
+   */
+  createFolder: {
+    methodKind: "unary";
+    input: typeof CreateFolderRequestSchema;
+    output: typeof CreateFolderResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.RenameFolder
+   */
+  renameFolder: {
+    methodKind: "unary";
+    input: typeof RenameFolderRequestSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.DeleteFolder
+   */
+  deleteFolder: {
+    methodKind: "unary";
+    input: typeof FileRefSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.RestoreFolder
+   */
+  restoreFolder: {
+    methodKind: "unary";
+    input: typeof FileRefSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.PurgeFolder
+   */
+  purgeFolder: {
+    methodKind: "unary";
+    input: typeof FileRefSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * Moves a file or a folder; an empty folder_uuid means the root
+   *
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.MoveFile
+   */
+  moveFile: {
+    methodKind: "unary";
+    input: typeof MoveRequestSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.MoveFolder
+   */
+  moveFolder: {
+    methodKind: "unary";
+    input: typeof MoveRequestSchema;
+    output: typeof FileOperationResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_file_service, 0);

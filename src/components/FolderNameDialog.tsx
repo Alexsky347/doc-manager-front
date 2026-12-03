@@ -1,0 +1,79 @@
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useEffect, useState } from "react";
+
+interface FolderNameDialogProps {
+  readonly open: boolean;
+  readonly title: string;
+  readonly confirmLabel: string;
+  readonly initialName?: string;
+  readonly error?: string | null;
+  readonly isPending?: boolean;
+  readonly onConfirm: (name: string) => void;
+  readonly onCancel: () => void;
+}
+
+export function FolderNameDialog({
+  open,
+  title,
+  confirmLabel,
+  initialName = "",
+  error,
+  isPending,
+  onConfirm,
+  onCancel,
+}: Readonly<FolderNameDialogProps>) {
+  const [name, setName] = useState(initialName);
+
+  useEffect(() => {
+    if (open) {
+      setName(initialName);
+    }
+  }, [open, initialName]);
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (name.trim()) {
+      onConfirm(name.trim());
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
+      <DialogContent>
+        <form onSubmit={submit}>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 py-4">
+            <Label htmlFor="folder-name">Folder name</Label>
+            <Input
+              id="folder-name"
+              value={name}
+              autoFocus
+              maxLength={255}
+              onChange={(event) => setName(event.target.value)}
+            />
+            {error && <p className="text-sm text-red-600">{error}</p>}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isPending || !name.trim()}>
+              {isPending ? "Please wait..." : confirmLabel}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
