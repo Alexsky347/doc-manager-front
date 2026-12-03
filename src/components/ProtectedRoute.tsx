@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/useAuth'
 import { keycloak } from '@/lib/keycloak'
 import type { ReactNode } from 'react'
+import { useTranslation } from "react-i18next"
 
 interface ProtectedRouteProps {
   children: ReactNode
@@ -9,6 +10,7 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children }: Readonly<ProtectedRouteProps>) {
   const { isAuthenticated, isLoading } = useAuth()
+  const { t } = useTranslation()
 
   if (isLoading) {
     return (
@@ -23,8 +25,8 @@ export function ProtectedRoute({ children }: Readonly<ProtectedRouteProps>) {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
-        <p className="text-muted-foreground">Authentication service unavailable.</p>
-        <Button onClick={() => keycloak.login()}>Sign in</Button>
+        <p className="text-muted-foreground">{t("auth.unavailable")}</p>
+        <Button onClick={() => keycloak.login()}>{t("common.signIn")}</Button>
       </div>
     )
   }

@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { Code, ConnectError } from "@connectrpc/connect";
 
 /**
@@ -5,23 +6,24 @@ import { Code, ConnectError } from "@connectrpc/connect";
  * such as "A folder named ... already exists") are shown as is; transport errors, whose
  * raw text comes from the proxy, get a readable one.
  */
-export function errorMessage(error: unknown, fallback = "Something went wrong"): string {
+export function errorMessage(error: unknown, fallback?: string): string {
+  const otherwise = fallback ?? i18n.t("errors.generic");
   if (error instanceof ConnectError) {
     switch (error.code) {
       case Code.Unavailable:
       case Code.DeadlineExceeded:
-        return "The server cannot be reached. Try again in a moment.";
+        return i18n.t("errors.unreachable");
       case Code.PermissionDenied:
-        return "You are not allowed to do this.";
+        return i18n.t("errors.forbidden");
       case Code.Unauthenticated:
-        return "Your session has expired. Please sign in again.";
+        return i18n.t("errors.sessionExpired");
       default:
-        return fallback;
+        return otherwise;
     }
   }
   if (error instanceof TypeError) {
     // fetch() network failure
-    return "The server cannot be reached. Try again in a moment.";
+    return i18n.t("errors.unreachable");
   }
-  return error instanceof Error && error.message ? error.message : fallback;
+  return error instanceof Error && error.message ? error.message : otherwise;
 }

@@ -5,6 +5,7 @@ import { FileName } from "./FileName";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { FileMenu, type FileActions, type ItemInteractions } from "./ItemMenus";
 import { setDraggedItems } from "@/lib/dragItems";
+import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 
@@ -16,6 +17,7 @@ interface FileCardProps {
 }
 
 export function FileCard({ file, actions, interactions, isDeleting }: Readonly<FileCardProps>) {
+  const { t } = useTranslation();
   const isImage = isImageFile(file.filename);
   const inTrash = file.deleted_at > 0;
   const item = { uuid: file.uuid, name: file.filename, isFolder: false };
@@ -34,7 +36,7 @@ export function FileCard({ file, actions, interactions, isDeleting }: Readonly<F
             type="checkbox"
             checked={selected}
             onChange={() => interactions?.onToggleSelect(item)}
-            aria-label={`Select ${file.filename}`}
+            aria-label={t("selection.select", { name: file.filename })}
             className="h-4 w-4 shrink-0 accent-primary"
           />
         )}
@@ -47,7 +49,7 @@ export function FileCard({ file, actions, interactions, isDeleting }: Readonly<F
       <CardContent className="p-4 pt-0">
         <button
           type="button"
-          title="Preview"
+          title={t("common.preview")}
           onClick={() => actions.onPreview(file)}
           className="aspect-video w-full bg-muted rounded-md flex items-center justify-center mb-3 overflow-hidden cursor-zoom-in"
         >
@@ -59,15 +61,15 @@ export function FileCard({ file, actions, interactions, isDeleting }: Readonly<F
         </button>
         <div className="text-sm text-muted-foreground space-y-1">
           <p>
-            <span className="font-medium">Size:</span> {formatFileSize(file.size)}
+            <span className="font-medium">{t("card.size")}</span> {formatFileSize(file.size)}
           </p>
           <p>
-            <span className="font-medium">Modified:</span>{" "}
+            <span className="font-medium">{t("card.modified")}</span>{" "}
             <span title={formatDate(file.last_modified)}>{formatRelativeDate(file.last_modified)}</span>
           </p>
           {inTrash && (
             <p>
-              <span className="font-medium">Deleted:</span>{" "}
+              <span className="font-medium">{t("card.deleted")}</span>{" "}
               <span title={formatDate(file.deleted_at)}>{formatRelativeDate(file.deleted_at)}</span>
             </p>
           )}
@@ -76,25 +78,25 @@ export function FileCard({ file, actions, interactions, isDeleting }: Readonly<F
       <CardFooter className="p-4 pt-0 flex flex-wrap gap-2">
         {inTrash ? (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title="Restore">
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title={t("common.restore")}>
               <RotateCcw className="mr-2 h-4 w-4" />
-              Restore
+              {t("common.restore")}
             </Button>
             <Button
               variant="destructive"
               size="sm"
               onClick={() => actions.onPurge(file.uuid)}
               disabled={isDeleting}
-              title="Delete for good"
+              title={t("common.deleteForGood")}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
           </>
         ) : (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onDownload(file.uuid)} title="Download">
+            <Button variant="outline" size="sm" onClick={() => actions.onDownload(file.uuid)} title={t("common.download")}>
               <Download className="mr-2 h-4 w-4" />
-              Download
+              {t("common.download")}
             </Button>
             <FileMenu file={file} actions={actions} isDeleting={isDeleting} />
           </>

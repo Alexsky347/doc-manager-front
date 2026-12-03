@@ -11,19 +11,19 @@ import { MoveDialog } from "@/components/MoveDialog";
 import { PreviewDialog } from "@/components/PreviewDialog";
 import { RenameDialog } from "@/components/RenameDialog";
 import { ShareDialog } from "@/components/ShareDialog";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { UploadPanel } from "@/components/UploadPanel";
+import { UserMenu } from "@/components/UserMenu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/contexts/useAuth";
 import { useUploadQueue } from "@/hooks/useUploadQueue";
+import i18n from "@/i18n";
 import { errorMessage } from "@/lib/errors";
 import { fileApi } from "@/services/fileService";
 import type { FileData, FolderData } from "@/types/file";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpDown, ChevronRight, FileText, FolderInput, FolderPlus, Home, Image as ImageIcon, LayoutGrid, List, Loader2, LogOut, Search, Shield, Trash2, Upload, X } from "lucide-react";
+import { ArrowUpDown, ChevronRight, FileText, FolderInput, FolderPlus, Home, Image as ImageIcon, LayoutGrid, List, Loader2, Search, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 const ALL = "all";
@@ -81,15 +81,17 @@ const useScrollDirection = () => {
 
 type FileFilter = typeof ALL | typeof IMAGES | typeof DOCUMENTS | typeof TRASH;
 
-const SORT_ORDERS = [
-  { value: "newest", label: "Newest first" },
-  { value: "oldest", label: "Oldest first" },
-  { value: "name", label: "Name (A to Z)" },
-  { value: "name_desc", label: "Name (Z to A)" },
-  { value: "largest", label: "Largest first" },
-  { value: "smallest", label: "Smallest first" },
-] as const;
-type SortOrder = (typeof SORT_ORDERS)[number]["value"];
+// Text shown when a search or a filter finds nothing
+const EMPTY_RESULT = {
+  [ALL]: "empty.noFiles",
+  [IMAGES]: "empty.noImages",
+  [DOCUMENTS]: "empty.noDocuments",
+  [TRASH]: "empty.noTrash",
+} as const satisfies Record<FileFilter, string>;
+
+// Labels are under "sort." in the translations
+const SORT_ORDERS = ["newest", "oldest", "name", "name_desc", "largest", "smallest"] as const;
+type SortOrder = (typeof SORT_ORDERS)[number];
 type ViewMode = "grid" | "list";
 
 // Display preferences of this browser only: storage may be unavailable (private mode)
@@ -119,12 +121,15 @@ const forEachItem = async (items: DraggedItem[], operation: (item: DraggedItem) 
   const failures = results.filter((result): result is PromiseRejectedResult => result.status === "rejected");
   if (failures.length > 0) {
     const reason = errorMessage(failures[0].reason);
-    throw new Error(items.length === 1 ? reason : `${failures.length} of ${items.length} items failed: ${reason}`);
+    throw new Error(
+      items.length === 1 ? reason : i18n.t("errors.partial", { failed: failures.length, total: items.length, reason }),
+    );
   }
   return items.length;
 };
 
 export default function FileManager() {
+  const { t } = useTranslation();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [renamingFile, setRenamingFile] = useState<{ uuid: string; filename: string } | null>(null);
@@ -137,7 +142,7 @@ export default function FileManager() {
   const [currentFolderUuid, setCurrentFolderUuid] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>(() => readPreference("view-mode", ["grid", "list"], "grid"));
   const [sort, setSort] = useState<SortOrder>(() =>
-    readPreference("sort-order", SORT_ORDERS.map((order) => order.value), "newest"),
+    readPreference("sort-order", SORT_ORDERS, "newest"),
   );
   const changeViewMode = (mode: ViewMode) => {
     setViewMode(mode);
@@ -166,7 +171,6 @@ export default function FileManager() {
   const isMobile = useIsMobile();
   const showHeader = useScrollDirection();
   const queryClient = useQueryClient();
-  const { logout, isAdmin } = useAuth();
 
   // Debounce search query
   useEffect(() => {
@@ -255,7 +259,7 @@ export default function FileManager() {
     mutationFn: fileApi.restoreFile,
     onSuccess: () => {
       invalidateFiles();
-      toast.success("File restored");
+      toast.success(t("toast.fileRestored"));
     },
     onError: notifyError,
   });
@@ -265,8 +269,8 @@ export default function FileManager() {
     mutationFn: ({ uuid }: { uuid: string; name: string }) => fileApi.deleteFile(uuid),
     onSuccess: (_result, { uuid, name }) => {
       invalidateFiles();
-      toast.success(`"${name}" moved to the trash`, {
-        action: { label: "Undo", onClick: () => restoreMutation.mutate(uuid) },
+      toast.success(t("toast.fileTrashed", { name }), {
+        action: { label: t("common.undo"), onClick: () => restoreMutation.mutate(uuid) },
       });
     },
     onError: notifyError,
@@ -277,17 +281,17 @@ export default function FileManager() {
     onSuccess: () => {
       invalidateFiles();
       setPurgingFileUuid(null);
-      toast.success("File deleted for good");
+      toast.success(t("toast.fileDeleted"));
     },
     onError: notifyError,
   });
 
   const emptyTrashMutation = useMutation({
     mutationFn: fileApi.emptyTrash,
-    onSuccess: (result) => {
+    onSuccess: () => {
       invalidateFiles();
       setEmptyTrashOpen(false);
-      toast.success(result.message);
+      toast.success(t("toast.trashEmptied", { count: counts?.trash ?? 0 }));
     },
     onError: notifyError,
   });
@@ -297,7 +301,7 @@ export default function FileManager() {
     onSuccess: (folder) => {
       invalidateFiles();
       setNewFolderOpen(false);
-      toast.success(`Folder "${folder.name}" created`);
+      toast.success(t("toast.folderCreated", { name: folder.name }));
     },
   });
 
@@ -306,7 +310,7 @@ export default function FileManager() {
     onSuccess: () => {
       invalidateFiles();
       setRenamingFolder(null);
-      toast.success("Folder renamed");
+      toast.success(t("toast.folderRenamed"));
     },
   });
 
@@ -314,7 +318,7 @@ export default function FileManager() {
     mutationFn: fileApi.restoreFolder,
     onSuccess: () => {
       invalidateFiles();
-      toast.success("Folder restored");
+      toast.success(t("toast.folderRestored"));
     },
     onError: notifyError,
   });
@@ -323,8 +327,8 @@ export default function FileManager() {
     mutationFn: ({ uuid }: { uuid: string; name: string }) => fileApi.deleteFolder(uuid),
     onSuccess: (_result, { uuid, name }) => {
       invalidateFiles();
-      toast.success(`"${name}" and its content moved to the trash`, {
-        action: { label: "Undo", onClick: () => restoreFolderMutation.mutate(uuid) },
+      toast.success(t("toast.folderTrashed", { name }), {
+        action: { label: t("common.undo"), onClick: () => restoreFolderMutation.mutate(uuid) },
       });
     },
     onError: notifyError,
@@ -335,7 +339,7 @@ export default function FileManager() {
     onSuccess: () => {
       invalidateFiles();
       setPurgingFolderUuid(null);
-      toast.success("Folder deleted for good");
+      toast.success(t("toast.folderDeleted"));
     },
     onError: notifyError,
   });
@@ -351,7 +355,7 @@ export default function FileManager() {
       invalidateFiles();
       setMoving(null);
       clearSelection();
-      toast.success(count === 1 ? "Moved" : `${count} items moved`);
+      toast.success(t("toast.moved", { count }));
     },
     onError: (error) => {
       invalidateFiles();
@@ -366,14 +370,14 @@ export default function FileManager() {
     onSuccess: (count, items) => {
       invalidateFiles();
       clearSelection();
-      toast.success(`${count} items moved to the trash`, {
+      toast.success(t("toast.trashedMany", { count }), {
         action: {
-          label: "Undo",
+          label: t("common.undo"),
           onClick: () =>
             forEachItem(items, (item) =>
               item.isFolder ? fileApi.restoreFolder(item.uuid) : fileApi.restoreFile(item.uuid),
             )
-              .then(() => toast.success("Restored"))
+              .then(() => toast.success(t("toast.restored")))
               .catch(notifyError)
               .finally(invalidateFiles),
         },
@@ -431,7 +435,7 @@ export default function FileManager() {
       invalidateFiles();
       setRenameDialogOpen(false);
       setRenamingFile(null);
-      toast.success("File renamed");
+      toast.success(t("toast.fileRenamed"));
     },
     onError: notifyError,
   });
@@ -469,7 +473,7 @@ export default function FileManager() {
 
   const handleDownload = (uuid: string) => {
     fileApi.downloadFile(uuid).catch((error: unknown) =>
-      toast.error(errorMessage(error, "Download failed")),
+      toast.error(errorMessage(error, t("toast.downloadFailed"))),
     );
   };
 
@@ -499,9 +503,9 @@ export default function FileManager() {
     if (isError) {
       return (
         <div className="text-center py-20">
-          <p className="text-muted-foreground text-lg mb-4">{errorMessage(listError, "Could not load your files.")}</p>
+          <p className="text-muted-foreground text-lg mb-4">{errorMessage(listError, t("empty.loadError"))}</p>
           <Button onClick={invalidateFiles} variant="outline">
-            Try again
+            {t("common.tryAgain")}
           </Button>
         </div>
       );
@@ -512,7 +516,7 @@ export default function FileManager() {
     if (isEmpty && fileFilter === TRASH && !searchQuery) {
       return (
         <div className="text-center py-20">
-          <p className="text-muted-foreground text-lg">The trash is empty</p>
+          <p className="text-muted-foreground text-lg">{t("empty.trash")}</p>
         </div>
       );
     }
@@ -521,8 +525,8 @@ export default function FileManager() {
       return (
         <div className="text-center py-20">
           <p className="text-muted-foreground text-lg">
-            No {fileFilter === ALL ? "files" : fileFilter === TRASH ? "files in the trash" : fileFilter} found
-            {searchQuery && ` matching "${searchQuery}"`}
+            {t(EMPTY_RESULT[fileFilter])}
+            {searchQuery && ` ${t("empty.matching", { query: searchQuery })}`}
           </p>
         </div>
       );
@@ -531,7 +535,7 @@ export default function FileManager() {
     if (isEmpty && currentFolderUuid) {
       return (
         <div className="text-center py-20">
-          <p className="text-muted-foreground text-lg">This folder is empty</p>
+          <p className="text-muted-foreground text-lg">{t("empty.folder")}</p>
         </div>
       );
     }
@@ -539,10 +543,10 @@ export default function FileManager() {
     if (isEmpty) {
       return (
         <div className="text-center py-20">
-          <p className="text-muted-foreground text-lg mb-4">No files yet</p>
+          <p className="text-muted-foreground text-lg mb-4">{t("empty.nothing")}</p>
           <Button onClick={handleUploadClick} size="lg" disabled={isUploading}>
             <Upload className="mr-2 h-5 w-5" />
-            {isUploading ? "Uploading..." : "Upload Your First File"}
+            {isUploading ? t("header.uploading") : t("empty.uploadFirst")}
           </Button>
         </div>
       );
@@ -629,7 +633,9 @@ export default function FileManager() {
           <div className="rounded-xl border-2 border-dashed border-primary bg-card px-8 py-6 text-center shadow-lg">
             <Upload className="mx-auto mb-2 h-8 w-8" />
             <p className="font-medium">
-              Drop to upload to {browsingFolders && folderPath.length > 0 ? `"${folderPath.at(-1)?.name}"` : "Home"}
+              {t("drop.uploadTo", {
+                target: browsingFolders && folderPath.length > 0 ? `« ${folderPath.at(-1)?.name} »` : t("common.home"),
+              })}
             </p>
           </div>
         </div>
@@ -641,35 +647,24 @@ export default function FileManager() {
       }`}>
         <div className="container mx-auto px-4 py-3 md:py-4 max-w-full lg:max-w-[80%]">
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="truncate text-xl md:text-3xl lg:text-4xl font-bold md:mb-2">File Manager</h1>
-              <p className="hidden md:block text-muted-foreground text-base">
-                Manage your documents and files
-              </p>
+            <div className="flex min-w-0 items-center gap-3">
+              <img src="/logo.svg" alt="" className="h-9 w-9 shrink-0 md:h-12 md:w-12" />
+              <div className="min-w-0">
+                <h1 className="truncate text-xl md:text-3xl font-bold">{t("header.title")}</h1>
+                <p className="hidden md:block text-muted-foreground text-sm">{t("header.subtitle")}</p>
+              </div>
             </div>
             <div className="flex shrink-0 gap-2">
               <Button
                 onClick={handleUploadClick}
                 disabled={isUploading}
-                aria-label="Upload files"
-                className="md:h-11 md:px-8"
+                aria-label={t("header.upload")}
+                className="md:h-11 md:px-6"
               >
                 <Upload className="h-5 w-5 lg:mr-2" />
-                <span className="hidden lg:inline">{isUploading ? "Uploading..." : "Upload Files"}</span>
+                <span className="hidden lg:inline">{isUploading ? t("header.uploading") : t("header.upload")}</span>
               </Button>
-              <ThemeToggle className="md:h-11" />
-              {isAdmin && (
-                <Button asChild variant="outline" className="md:h-11 md:px-8">
-                  <Link to="/admin" aria-label="Administration">
-                    <Shield className="h-5 w-5 lg:mr-2" />
-                    <span className="hidden lg:inline">Admin</span>
-                  </Link>
-                </Button>
-              )}
-              <Button onClick={logout} variant="outline" aria-label="Logout" className="md:h-11 md:px-8">
-                <LogOut className="h-5 w-5 lg:mr-2" />
-                <span className="hidden lg:inline">Logout</span>
-              </Button>
+              <UserMenu />
             </div>
           </div>
         </div>
@@ -684,7 +679,7 @@ export default function FileManager() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
               type="text"
-              placeholder="Search files by name..."
+              placeholder={t("search.placeholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 pr-10 h-11 text-base"
@@ -693,7 +688,7 @@ export default function FileManager() {
               <button
                 onClick={() => setSearchQuery("")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Clear search"
+                aria-label={t("search.clear")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -702,9 +697,9 @@ export default function FileManager() {
           {searchQuery && (
             <p className="text-sm text-muted-foreground text-center mt-2">
               {debouncedSearchQuery === searchQuery ? (
-                <>{files.length} result{files.length === 1 ? '' : 's'} for "{searchQuery}"</>
+                t("search.results", { count: files.length, query: searchQuery })
               ) : (
-                <>Searching for "{searchQuery}"...</>
+                t("search.searching", { query: searchQuery })
               )}
             </p>
           )}
@@ -718,7 +713,7 @@ export default function FileManager() {
             size="sm"
             className="whitespace-nowrap"
           >
-            All Files {counts && `(${counts.total})`}
+            {t("tabs.all")} {counts && `(${counts.total})`}
           </Button>
           <Button
             variant={fileFilter === IMAGES ? "default" : "outline"}
@@ -727,7 +722,7 @@ export default function FileManager() {
             className="whitespace-nowrap"
           >
             <ImageIcon className="mr-2 h-4 w-4" />
-            Images {counts && `(${counts.images})`}
+            {t("tabs.images")} {counts && `(${counts.images})`}
           </Button>
           <Button
             variant={fileFilter === DOCUMENTS ? "default" : "outline"}
@@ -736,7 +731,7 @@ export default function FileManager() {
             className="whitespace-nowrap"
           >
             <FileText className="mr-2 h-4 w-4" />
-            Documents {counts && `(${counts.documents})`}
+            {t("tabs.documents")} {counts && `(${counts.documents})`}
           </Button>
           <Button
             variant={fileFilter === TRASH ? "default" : "outline"}
@@ -745,7 +740,7 @@ export default function FileManager() {
             className="whitespace-nowrap"
           >
             <Trash2 className="mr-2 h-4 w-4" />
-            Trash {counts && `(${counts.trash})`}
+            {t("tabs.trash")} {counts && `(${counts.trash})`}
           </Button>
           {fileFilter === TRASH && (counts?.trash ?? 0) > 0 && (
             <Button
@@ -754,7 +749,7 @@ export default function FileManager() {
               size="sm"
               className="whitespace-nowrap ml-auto"
             >
-              Empty trash
+              {t("tabs.emptyTrash")}
             </Button>
           )}
         </div>
@@ -762,7 +757,7 @@ export default function FileManager() {
         {/* Breadcrumb of the folder being browsed, sort and view */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           {browsingFolders ? (
-            <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Folder path">
+            <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label={t("toolbar.folderPath")}>
               <DropCrumb
                 folderUuid=""
                 onOpen={() => openFolder("")}
@@ -770,7 +765,7 @@ export default function FileManager() {
                 className={`flex items-center gap-1 ${currentFolderUuid ? "" : "font-semibold"}`}
               >
                 <Home className="h-4 w-4" />
-                Home
+                {t("common.home")}
               </DropCrumb>
               {folderPath.map((folder, index) => (
                 <span key={folder.uuid} className="flex items-center gap-1">
@@ -792,25 +787,25 @@ export default function FileManager() {
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-1 text-sm text-muted-foreground">
               <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">Sort by</span>
+              <span className="sr-only">{t("toolbar.sortBy")}</span>
               <select
                 value={sort}
                 onChange={(event) => changeSort(event.target.value as SortOrder)}
                 className="h-9 rounded-md border bg-card px-2 text-sm"
               >
                 {SORT_ORDERS.map((order) => (
-                  <option key={order.value} value={order.value}>
-                    {order.label}
+                  <option key={order} value={order}>
+                    {t(`sort.${order}`)}
                   </option>
                 ))}
               </select>
             </label>
-            <div className="flex rounded-md border" role="group" aria-label="View">
+            <div className="flex rounded-md border" role="group" aria-label={t("toolbar.view")}>
               <Button
                 variant={viewMode === "grid" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => changeViewMode("grid")}
-                aria-label="Grid view"
+                aria-label={t("toolbar.grid")}
                 aria-pressed={viewMode === "grid"}
                 className="rounded-r-none"
               >
@@ -820,7 +815,7 @@ export default function FileManager() {
                 variant={viewMode === "list" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => changeViewMode("list")}
-                aria-label="List view"
+                aria-label={t("toolbar.list")}
                 aria-pressed={viewMode === "list"}
                 className="rounded-l-none"
               >
@@ -830,7 +825,7 @@ export default function FileManager() {
             {browsingFolders && (
               <Button variant="outline" size="sm" onClick={() => setNewFolderOpen(true)}>
                 <FolderPlus className="mr-2 h-4 w-4" />
-                New folder
+                {t("toolbar.newFolder")}
               </Button>
             )}
           </div>
@@ -855,7 +850,7 @@ export default function FileManager() {
             />
             {isUploading && (
               <p className="text-center mt-4 text-sm text-muted-foreground">
-                Uploading files...
+                {t("header.uploading")}
               </p>
             )}
           </div>
@@ -864,9 +859,9 @@ export default function FileManager() {
         {/* Actions on the selected items */}
         {selectedItems.length > 0 && (
           <div className="sticky top-20 z-40 mb-4 flex flex-wrap items-center gap-2 rounded-lg border bg-card p-2 shadow-md">
-            <span className="px-2 text-sm font-medium">{selectedItems.length} selected</span>
+            <span className="px-2 text-sm font-medium">{t("selection.selected", { count: selectedItems.length })}</span>
             <Button variant="ghost" size="sm" onClick={selectAll}>
-              Select all
+              {t("selection.selectAll")}
             </Button>
             <Button
               variant="outline"
@@ -874,7 +869,7 @@ export default function FileManager() {
               onClick={() => setMoving({ items: selectedItems, from: browsingFolders ? currentFolderUuid : "" })}
             >
               <FolderInput className="mr-2 h-4 w-4" />
-              Move
+              {t("common.move")}
             </Button>
             <Button
               variant="destructive"
@@ -883,9 +878,9 @@ export default function FileManager() {
               onClick={() => trashManyMutation.mutate(selectedItems)}
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Move to the trash
+              {t("common.moveToTrash")}
             </Button>
-            <Button variant="ghost" size="sm" onClick={clearSelection} className="ml-auto" aria-label="Clear the selection">
+            <Button variant="ghost" size="sm" onClick={clearSelection} className="ml-auto" aria-label={t("selection.clear")}>
               <X className="h-4 w-4" />
             </Button>
           </div>
@@ -905,10 +900,10 @@ export default function FileManager() {
               {isFetchingNextPage ? (
                 <>
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Loading more...
+                  {t("list.loadingMore")}
                 </>
               ) : (
-                "Load More Files"
+                t("list.loadMore")
               )}
             </Button>
           </div>
@@ -933,9 +928,9 @@ export default function FileManager() {
         open={purgingFileUuid !== null}
         onOpenChange={(open) => !open && setPurgingFileUuid(null)}
         onConfirm={() => purgingFileUuid && purgeMutation.mutate(purgingFileUuid)}
-        title="Delete for good?"
-        description="This file will be deleted permanently. This cannot be undone."
-        confirmLabel="Delete for good"
+        title={t("dialogs.purgeFileTitle")}
+        description={t("dialogs.purgeFileText")}
+        confirmLabel={t("common.deleteForGood")}
         isLoading={purgeMutation.isPending}
       />
 
@@ -943,9 +938,9 @@ export default function FileManager() {
         open={emptyTrashOpen}
         onOpenChange={setEmptyTrashOpen}
         onConfirm={() => emptyTrashMutation.mutate()}
-        title="Empty the trash?"
-        description={`The ${counts?.trash ?? 0} file(s) in the trash will be deleted permanently. This cannot be undone.`}
-        confirmLabel="Empty trash"
+        title={t("dialogs.emptyTrashTitle")}
+        description={t("dialogs.emptyTrashText", { count: counts?.trash ?? 0 })}
+        confirmLabel={t("tabs.emptyTrash")}
         isLoading={emptyTrashMutation.isPending}
       />
 
@@ -955,8 +950,8 @@ export default function FileManager() {
 
       <FolderNameDialog
         open={newFolderOpen}
-        title="New folder"
-        confirmLabel="Create"
+        title={t("dialogs.newFolderTitle")}
+        confirmLabel={t("common.create")}
         error={createFolderMutation.error && errorMessage(createFolderMutation.error)}
         isPending={createFolderMutation.isPending}
         onConfirm={(name) => createFolderMutation.mutate({ name, parentUuid: currentFolderUuid })}
@@ -968,8 +963,8 @@ export default function FileManager() {
 
       <FolderNameDialog
         open={renamingFolder !== null}
-        title="Rename folder"
-        confirmLabel="Rename"
+        title={t("dialogs.renameFolderTitle")}
+        confirmLabel={t("common.rename")}
         initialName={renamingFolder?.name}
         error={renameFolderMutation.error && errorMessage(renameFolderMutation.error)}
         isPending={renameFolderMutation.isPending}
@@ -998,9 +993,9 @@ export default function FileManager() {
         open={purgingFolderUuid !== null}
         onOpenChange={(open) => !open && setPurgingFolderUuid(null)}
         onConfirm={() => purgingFolderUuid && purgeFolderMutation.mutate(purgingFolderUuid)}
-        title="Delete this folder for good?"
-        description="The folder and everything that was deleted with it will be deleted permanently. This cannot be undone."
-        confirmLabel="Delete for good"
+        title={t("dialogs.purgeFolderTitle")}
+        description={t("dialogs.purgeFolderText")}
+        confirmLabel={t("common.deleteForGood")}
         isLoading={purgeFolderMutation.isPending}
       />
 

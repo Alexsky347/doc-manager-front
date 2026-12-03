@@ -6,12 +6,14 @@ import { formatDate, formatFileSize, publicShareApi } from "@/services/fileServi
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Download, Eye, Loader2, Lock } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
 /**
  * A share link opened by anyone, without an account.
  */
 export default function PublicSharePage() {
+  const { t } = useTranslation();
   const { token = "" } = useParams();
   const [password, setPassword] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -49,8 +51,8 @@ export default function PublicSharePage() {
   if (shared.isError || !shared.data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-2 p-4 text-center">
-        <h1 className="text-2xl font-bold">Link unavailable</h1>
-        <p className="text-muted-foreground">This link does not exist, has expired, or was revoked.</p>
+        <h1 className="text-2xl font-bold">{t("public.unavailableTitle")}</h1>
+        <p className="text-muted-foreground">{t("public.unavailableText")}</p>
       </div>
     );
   }
@@ -68,7 +70,7 @@ export default function PublicSharePage() {
           </h1>
           <p className="text-sm text-muted-foreground">
             {formatFileSize(file.size)}
-            {file.expiresAt && ` · link expires ${formatDate(Date.parse(file.expiresAt))}`}
+            {file.expiresAt && ` · ${t("public.expires", { date: formatDate(Date.parse(file.expiresAt)) })}`}
           </p>
         </div>
       </div>
@@ -85,8 +87,8 @@ export default function PublicSharePage() {
             <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
             <Input
               type="password"
-              placeholder="Password"
-              aria-label="Password"
+              placeholder={t("public.password")}
+              aria-label={t("public.password")}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
@@ -94,12 +96,12 @@ export default function PublicSharePage() {
         )}
         <Button type="submit" disabled={access.isPending}>
           <Download className="mr-2 h-4 w-4" />
-          Download
+          {t("common.download")}
         </Button>
         {file.previewable && !previewUrl && (
           <Button type="button" variant="outline" disabled={access.isPending} onClick={() => access.mutate({ inline: true })}>
             <Eye className="mr-2 h-4 w-4" />
-            Preview
+            {t("common.preview")}
           </Button>
         )}
       </form>

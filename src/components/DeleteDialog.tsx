@@ -8,6 +8,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useTranslation } from 'react-i18next'
 
 interface DeleteDialogProps {
   readonly open: boolean
@@ -23,20 +24,21 @@ export function DeleteDialog({
   open,
   onOpenChange,
   onConfirm,
-  title = 'Are you sure?',
-  description = 'This action cannot be undone. This will permanently delete the file.',
-  confirmLabel = 'Delete',
+  title,
+  description,
+  confirmLabel,
   isLoading,
 }: Readonly<DeleteDialogProps>) {
+  const { t } = useTranslation()
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="[overflow-wrap:anywhere]">{title}</AlertDialogTitle>
-          <AlertDialogDescription className="[overflow-wrap:anywhere]">{description}</AlertDialogDescription>
+          <AlertDialogTitle className="[overflow-wrap:anywhere]">{title ?? t('dialogs.confirmTitle')}</AlertDialogTitle>
+          <AlertDialogDescription className="[overflow-wrap:anywhere]">{description ?? t('dialogs.confirmText')}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isLoading}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isLoading}>{t('common.cancel')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={(e: React.MouseEvent) => {
               e.preventDefault()
@@ -45,7 +47,7 @@ export function DeleteDialog({
             disabled={isLoading}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            {isLoading ? 'Please wait...' : confirmLabel}
+            {isLoading ? t('common.pleaseWait') : (confirmLabel ?? t('common.deleteForGood'))}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

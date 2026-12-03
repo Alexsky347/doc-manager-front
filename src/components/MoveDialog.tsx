@@ -11,6 +11,7 @@ import type { DraggedItem } from "@/lib/dragItems";
 import { fileApi } from "@/services/fileService";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Folder, Home, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
 interface MoveDialogProps {
@@ -35,6 +36,7 @@ export function MoveDialog({
   onConfirm,
   onCancel,
 }: Readonly<MoveDialogProps>) {
+  const { t } = useTranslation();
   const [folderUuid, setFolderUuid] = useState(startFolderUuid);
 
   useEffect(() => {
@@ -51,20 +53,20 @@ export function MoveDialog({
   // A folder cannot go into itself: hide moved folders from the choices
   const moved = new Set((items ?? []).filter((item) => item.isFolder).map((item) => item.uuid));
   const folders = (data?.folders ?? []).filter((folder) => !moved.has(folder.uuid));
-  const title = items?.length === 1 ? `Move "${items[0].name}"` : `Move ${items?.length ?? 0} items`;
+  const title = t("move.title", { count: items?.length ?? 0, name: items?.[0]?.name ?? "" });
 
   return (
     <Dialog open={items !== null} onOpenChange={(open) => !open && onCancel()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="truncate pr-8">{title}</DialogTitle>
-          <DialogDescription>Choose the destination folder.</DialogDescription>
+          <DialogDescription>{t("move.choose")}</DialogDescription>
         </DialogHeader>
 
         <nav className="flex flex-wrap items-center gap-1 text-sm">
           <button type="button" className="flex items-center gap-1 hover:underline" onClick={() => setFolderUuid("")}>
             <Home className="h-4 w-4" />
-            Home
+            {t("common.home")}
           </button>
           {data?.path.map((folder) => (
             <span key={folder.uuid} className="flex items-center gap-1">
@@ -80,7 +82,7 @@ export function MoveDialog({
           {isLoading ? (
             <Loader2 className="mx-auto my-6 h-6 w-6 animate-spin" />
           ) : folders.length === 0 ? (
-            <p className="p-4 text-sm text-muted-foreground">No sub-folder here.</p>
+            <p className="p-4 text-sm text-muted-foreground">{t("move.noSubfolder")}</p>
           ) : (
             folders.map((folder) => (
               <button
@@ -99,10 +101,10 @@ export function MoveDialog({
         {error && <p className="text-sm text-red-600">{error}</p>}
         <DialogFooter>
           <Button variant="outline" onClick={onCancel} disabled={isPending}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button onClick={() => onConfirm(folderUuid)} disabled={isPending || folderUuid === startFolderUuid}>
-            {isPending ? "Moving..." : "Move here"}
+            {isPending ? t("move.moving") : t("move.here")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -6,6 +6,7 @@ import { Download, Folder, RotateCcw, Trash2 } from "lucide-react";
 import { FileName } from "./FileName";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { FileMenu, FolderMenu, type FileActions, type FolderActions, type ItemInteractions } from "./ItemMenus";
+import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
 
 interface ItemListProps {
@@ -20,11 +21,11 @@ interface ItemListProps {
 const ROW = "flex items-center gap-3 border-b px-3 py-2 last:border-b-0";
 
 function Dates({ timestamp, deletedAt }: Readonly<{ timestamp: number; deletedAt: number }>) {
+  const { t } = useTranslation();
   const shown = deletedAt > 0 ? deletedAt : timestamp;
   return (
     <span title={formatDate(shown)}>
-      {deletedAt > 0 ? "Deleted " : ""}
-      {formatRelativeDate(shown)}
+      {deletedAt > 0 ? t("card.deletedAgo", { when: formatRelativeDate(shown) }) : formatRelativeDate(shown)}
     </span>
   );
 }
@@ -34,12 +35,13 @@ function SelectBox({
   checked,
   onChange,
 }: Readonly<{ name: string; checked: boolean; onChange: () => void }>) {
+  const { t } = useTranslation();
   return (
     <input
       type="checkbox"
       checked={checked}
       onChange={onChange}
-      aria-label={`Select ${name}`}
+      aria-label={t("selection.select", { name })}
       className="h-4 w-4 shrink-0 accent-primary"
     />
   );
@@ -50,6 +52,7 @@ function FolderRow({
   actions,
   interactions,
 }: Readonly<{ folder: FolderData; actions: FolderActions; interactions?: ItemInteractions }>) {
+  const { t } = useTranslation();
   const inTrash = folder.deleted_at > 0;
   const item = { uuid: folder.uuid, name: folder.name, isFolder: true };
   const selectable = interactions !== undefined && !inTrash;
@@ -85,10 +88,10 @@ function FolderRow({
       <div className="flex w-auto shrink-0 justify-end gap-2 sm:w-40">
         {inTrash ? (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onRestore(folder.uuid)} title="Restore">
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(folder.uuid)} title={t("common.restore")}>
               <RotateCcw className="h-4 w-4" />
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => actions.onPurge(folder.uuid)} title="Delete for good">
+            <Button variant="destructive" size="sm" onClick={() => actions.onPurge(folder.uuid)} title={t("common.deleteForGood")}>
               <Trash2 className="h-4 w-4" />
             </Button>
           </>
@@ -106,6 +109,7 @@ function FileRow({
   interactions,
   isDeleting,
 }: Readonly<{ file: FileData; actions: FileActions; interactions?: ItemInteractions; isDeleting: boolean }>) {
+  const { t } = useTranslation();
   const inTrash = file.deleted_at > 0;
   const item = { uuid: file.uuid, name: file.filename, isFolder: false };
   const selectable = interactions !== undefined && !inTrash;
@@ -141,7 +145,7 @@ function FileRow({
       <div className="flex w-auto shrink-0 justify-end gap-2 sm:w-40">
         {inTrash ? (
           <>
-            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title="Restore">
+            <Button variant="outline" size="sm" onClick={() => actions.onRestore(file.uuid)} title={t("common.restore")}>
               <RotateCcw className="h-4 w-4" />
             </Button>
             <Button
@@ -149,7 +153,7 @@ function FileRow({
               size="sm"
               disabled={isDeleting}
               onClick={() => actions.onPurge(file.uuid)}
-              title="Delete for good"
+              title={t("common.deleteForGood")}
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -160,7 +164,7 @@ function FileRow({
               variant="outline"
               size="sm"
               onClick={() => actions.onDownload(file.uuid)}
-              title="Download"
+              title={t("common.download")}
               className="hidden sm:inline-flex"
             >
               <Download className="h-4 w-4" />
@@ -177,13 +181,14 @@ function FileRow({
  * Compact view: one row per folder or file. On phones, size and date go under the name.
  */
 export function ItemList({ folders, files, fileActions, folderActions, interactions, isDeleting }: Readonly<ItemListProps>) {
+  const { t } = useTranslation();
   return (
     <div className="overflow-hidden rounded-lg border bg-card">
       <div className={`${ROW} hidden bg-muted text-xs font-medium uppercase text-muted-foreground sm:flex`}>
         <span className="w-6 shrink-0" />
-        <span className="flex-1">Name</span>
-        <span className="w-24 text-right">Size</span>
-        <span className="w-36">Modified</span>
+        <span className="flex-1">{t("list.name")}</span>
+        <span className="w-24 text-right">{t("list.size")}</span>
+        <span className="w-36">{t("list.modified")}</span>
         <span className="w-40" />
       </div>
       {folders.map((folder) => (

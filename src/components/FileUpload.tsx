@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { Upload } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
 
 interface FileUploadProps {
@@ -8,6 +9,7 @@ interface FileUploadProps {
 }
 
 export function FileUpload({ onFilesSelected, disabled }: Readonly<FileUploadProps>) {
+  const { t } = useTranslation();
   const [isDragging, setIsDragging] = useState(false);
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
@@ -75,20 +77,20 @@ export function FileUpload({ onFilesSelected, disabled }: Readonly<FileUploadPro
       }}
       className={`
         border-2 border-dashed rounded-lg p-8 text-center transition-colors
-        ${isDragging ? "border-blue-500 bg-blue-50" : "border-input hover:border-muted-foreground"}
+        ${isDragging ? "border-primary bg-primary/5" : "border-input hover:border-muted-foreground"}
         ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
       `}
     >
       <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
       <p className="text-muted-foreground mb-4">
-        Drag and drop files here, or click to select files
+        {t("upload.dropHere")}
       </p>
       <Button
         type="button"
         onClick={() => document.getElementById("file-input")?.click()}
         disabled={disabled}
       >
-        Select Files
+        {t("upload.select")}
       </Button>
       <input
         id="file-input"
