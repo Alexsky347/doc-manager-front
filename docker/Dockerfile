@@ -14,7 +14,7 @@ ENV VITE_KEYCLOAK_URL=$VITE_KEYCLOAK_URL \
     VITE_KEYCLOAK_CLIENT_ID=$VITE_KEYCLOAK_CLIENT_ID
 RUN pnpm build
 
-FROM docker.io/library/nginx:1.30.8-alpine
+FROM docker.io/library/nginx:1.31.0-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 ENV ENVOY_UPSTREAM=http://envoy:8081 \
