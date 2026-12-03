@@ -64,6 +64,26 @@ export const toSameOrigin = (url: string): string => {
   return parsed.pathname + parsed.search;
 };
 
+// XMLHttpRequest rather than fetch: fetch does not report upload progress
+const putWithProgress = (
+  url: string,
+  file: File,
+  contentType: string,
+  onProgress?: (loaded: number) => void,
+): Promise<void> =>
+  new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", url);
+    request.setRequestHeader("Content-Type", contentType);
+    request.upload.onprogress = (event) => onProgress?.(event.loaded);
+    request.onload = () =>
+      request.status >= 200 && request.status < 300
+        ? resolve()
+        : reject(new Error(`Upload failed: ${request.status} ${request.statusText}`));
+    request.onerror = () => reject(new Error("Upload failed: network error"));
+    request.send(file);
+  });
+
 export const fileApi = {
   listFiles: async (
     params: {
@@ -122,7 +142,16 @@ export const fileApi = {
     };
   },
 
-  uploadFile: async ({ file, folderUuid }: { file: File; folderUuid: string }): Promise<FileData> => {
+  uploadFile: async ({
+    file,
+    folderUuid,
+    onProgress,
+  }: {
+    file: File;
+    folderUuid: string;
+    // Bytes sent so far, during the transfer to the storage
+    onProgress?: (loaded: number) => void;
+  }): Promise<FileData> => {
     // 1. The backend signs a PUT URL for this exact name, size and type
     const client = getClient();
     const ticket = await client.createUploadUrl(
@@ -140,15 +169,7 @@ export const fileApi = {
 
     // 2. The file goes straight to the storage, not through the backend.
     // No Authorization header: the URL signature is the credential.
-    const response = await fetch(toSameOrigin(ticket.uploadUrl), {
-      method: "PUT",
-      headers: { "Content-Type": ticket.contentType },
-      body: file,
-    });
-
-    if (!response.ok) {
-      throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
-    }
+    await putWithProgress(toSameOrigin(ticket.uploadUrl), file, ticket.contentType, onProgress);
 
     // 3. Only a confirmed upload is listed (the backend checks the stored size)
     const confirmation = await client.confirmUpload({ uuid: ticket.uuid });
@@ -168,15 +189,8 @@ export const fileApi = {
     };
   },
 
-  deleteFile: async (
-    uuid: string,
-  ): Promise<{ success: boolean; message: string }> => {
-    const client = getClient();
-    const response = await client.deleteFile(
-      { uuid },
-    );
-    return { success: response.success, message: response.message };
-  },
+  // Moves the file to the trash
+  deleteFile: (uuid: string) => operation(getClient().deleteFile({ uuid })),
 
   createFolder: async ({ name, parentUuid }: { name: string; parentUuid: string }): Promise<FolderData> => {
     const response = await getClient().createFolder({ name, parentUuid });
@@ -203,32 +217,14 @@ export const fileApi = {
   moveFolder: ({ uuid, folderUuid }: { uuid: string; folderUuid: string }) =>
     operation(getClient().moveFolder({ uuid, folderUuid })),
 
-  restoreFile: async (uuid: string): Promise<{ success: boolean; message: string }> => {
-    const response = await getClient().restoreFile({ uuid });
-    return { success: response.success, message: response.message };
-  },
+  restoreFile: (uuid: string) => operation(getClient().restoreFile({ uuid })),
 
   // Deletes a file in the trash for good
-  purgeFile: async (uuid: string): Promise<{ success: boolean; message: string }> => {
-    const response = await getClient().purgeFile({ uuid });
-    return { success: response.success, message: response.message };
-  },
+  purgeFile: (uuid: string) => operation(getClient().purgeFile({ uuid })),
 
-  emptyTrash: async (): Promise<{ success: boolean; message: string }> => {
-    const response = await getClient().emptyTrash({});
-    return { success: response.success, message: response.message };
-  },
+  emptyTrash: () => operation(getClient().emptyTrash({})),
 
-  renameFile: async (
-    uuid: string,
-    newFilename: string,
-  ): Promise<{ success: boolean; message: string }> => {
-    const client = getClient();
-    const response = await client.renameFile(
-      { uuid, newFilename },
-    );
-    return { success: response.success, message: response.message };
-  },
+  renameFile: (uuid: string, newFilename: string) => operation(getClient().renameFile({ uuid, newFilename })),
 
   // URL to display the file in the page. The backend only allows inline display for
   // safe types (see previewKind) and forces their Content-Type.
