@@ -118,6 +118,7 @@ export const fileApi = {
       size: Number(f.size),
       last_modified: Number(f.lastModified),
       file_url: toSameOrigin(f.fileUrl),
+      thumbnail_url: f.thumbnailUrl ? toSameOrigin(f.thumbnailUrl) : "",
       deleted_at: Number(f.deletedAt),
       folder_uuid: f.folderUuid,
     }));
@@ -188,6 +189,7 @@ export const fileApi = {
       size: file.size,
       last_modified: Date.now(),
       file_url: "",
+      thumbnail_url: "",
       deleted_at: 0,
       folder_uuid: folderUuid,
     };

@@ -5,6 +5,7 @@ export interface FileData {
   size: number;
   last_modified: number;
   file_url: string;
+  thumbnail_url: string; // small JPEG preview of an image, empty while there is none
   deleted_at: number; // milliseconds, 0 when not in the trash
   folder_uuid: string; // empty at the root
 }
