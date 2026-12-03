@@ -75,7 +75,6 @@ export function RenameDialog({
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   disabled={isRenaming}
-                  autoFocus
                   className="flex-1"
                 />
                 {extension && (

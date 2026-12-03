@@ -73,9 +73,7 @@ export function FileUpload({ onFilesSelected, disabled }: Readonly<FileUploadPro
   );
 
   return (
-    // Clicking the zone is a mouse convenience only: the button below is the accessible control
     <div
-      onClick={openPicker}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}

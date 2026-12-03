@@ -76,6 +76,8 @@ export function PreviewBody({
         </video>
       );
     case "audio":
+      // Users' own files come without captions to offer
+      // eslint-disable-next-line jsx-a11y/media-has-caption
       return <audio src={url} controls className="w-full" />;
     case "text":
       if (text.isLoading) {

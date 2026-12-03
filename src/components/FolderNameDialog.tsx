@@ -62,7 +62,6 @@ export function FolderNameDialog({
             <Input
               id="folder-name"
               value={name}
-              autoFocus
               maxLength={255}
               onChange={(event) => setName(event.target.value)}
               aria-invalid={Boolean(error)}
