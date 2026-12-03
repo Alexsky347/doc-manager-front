@@ -9,6 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface FolderNameDialogProps {
   readonly open: boolean;
@@ -31,6 +32,7 @@ export function FolderNameDialog({
   onConfirm,
   onCancel,
 }: Readonly<FolderNameDialogProps>) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initialName);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function FolderNameDialog({
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 py-4">
-            <Label htmlFor="folder-name">Folder name</Label>
+            <Label htmlFor="folder-name">{t("dialogs.folderName")}</Label>
             <Input
               id="folder-name"
               value={name}
@@ -66,10 +68,10 @@ export function FolderNameDialog({
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={isPending || !name.trim()}>
-              {isPending ? "Please wait..." : confirmLabel}
+              {isPending ? t("common.pleaseWait") : confirmLabel}
             </Button>
           </DialogFooter>
         </form>

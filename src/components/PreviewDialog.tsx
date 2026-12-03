@@ -10,6 +10,7 @@ import { fileApi, formatFileSize, previewKind } from "@/services/fileService";
 import type { FileData } from "@/types/file";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Download, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 
 // Text previews only load the beginning of the file
@@ -58,6 +59,7 @@ export function PreviewBody({
   file,
   url,
 }: Readonly<{ file: Pick<FileData, "uuid" | "filename" | "size">; url: string }>) {
+  const { t } = useTranslation();
   const kind = previewKind(file.filename);
   const text = useQuery({
     queryKey: ["preview-text", file.uuid],
@@ -96,12 +98,12 @@ export function PreviewBody({
         return <Loader2 className="mx-auto h-8 w-8 animate-spin" />;
       }
       if (text.isError) {
-        return <p className="text-red-600">Could not load the file.</p>;
+        return <p className="text-red-600">{t("preview.fileLoadError")}</p>;
       }
       if (text.data === null) {
         return (
           <p className="text-muted-foreground">
-            This file does not look like text, although its name says so. Download it to open it.
+            {t("preview.notText")}
           </p>
         );
       }
@@ -112,7 +114,7 @@ export function PreviewBody({
           </pre>
           {file.size > TEXT_PREVIEW_BYTES && (
             <p className="text-sm text-muted-foreground">
-              Only the first {formatFileSize(TEXT_PREVIEW_BYTES)} are shown.
+              {t("preview.truncated", { size: formatFileSize(TEXT_PREVIEW_BYTES) })}
             </p>
           )}
         </>
@@ -120,7 +122,7 @@ export function PreviewBody({
     default:
       return (
         <p className="text-muted-foreground">
-          No preview for this type of file. Download it to open it.
+          {t("preview.none")}
         </p>
       );
   }
@@ -133,6 +135,7 @@ export function PreviewDialog({
   files = [],
   onNavigate,
 }: Readonly<PreviewDialogProps>) {
+  const { t } = useTranslation();
   const index = file ? files.findIndex((candidate) => candidate.uuid === file.uuid) : -1;
   const previous = index > 0 ? files[index - 1] : undefined;
   const next = index >= 0 && index < files.length - 1 ? files[index + 1] : undefined;
@@ -178,7 +181,7 @@ export function PreviewDialog({
                 <Loader2 className="h-8 w-8 animate-spin" />
               )}
               {canPreview && url.isError && (
-                <p className="text-red-600">Could not load the preview.</p>
+                <p className="text-red-600">{t("preview.loadError")}</p>
               )}
               {(!canPreview || url.data) && (
                 <PreviewBody file={file} url={url.data ?? ""} />
@@ -193,8 +196,8 @@ export function PreviewDialog({
                     size="sm"
                     disabled={!previous}
                     onClick={() => previous && onNavigate(previous)}
-                    aria-label="Previous file"
-                    title="Previous file (←)"
+                    aria-label={t("preview.previous")}
+                    title={t("preview.previous")}
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
@@ -206,8 +209,8 @@ export function PreviewDialog({
                     size="sm"
                     disabled={!next}
                     onClick={() => next && onNavigate(next)}
-                    aria-label="Next file"
-                    title="Next file (→)"
+                    aria-label={t("preview.next")}
+                    title={t("preview.next")}
                   >
                     <ChevronRight className="h-4 w-4" />
                   </Button>
@@ -217,7 +220,7 @@ export function PreviewDialog({
               )}
               <Button variant="outline" onClick={() => onDownload(file.uuid)}>
                 <Download className="mr-2 h-4 w-4" />
-                Download
+                {t("common.download")}
               </Button>
             </div>
           </>

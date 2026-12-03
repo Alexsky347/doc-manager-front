@@ -1,6 +1,7 @@
 import type { DraggedItem } from "@/lib/dragItems";
 import type { FileData, FolderData } from "@/types/file";
 import { Download, Eye, FolderInput, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -32,9 +33,10 @@ export interface FolderActions {
 }
 
 function MenuTrigger({ label }: Readonly<{ label: string }>) {
+  const { t } = useTranslation();
   return (
     <DropdownMenuTrigger asChild>
-      <Button variant="outline" size="sm" title="More actions" aria-label={`More actions for ${label}`}>
+      <Button variant="outline" size="sm" title={t("card.moreActions", { name: label })} aria-label={t("card.moreActions", { name: label })}>
         <MoreHorizontal className="h-4 w-4" />
       </Button>
     </DropdownMenuTrigger>
@@ -49,34 +51,35 @@ export function FileMenu({
   actions,
   isDeleting,
 }: Readonly<{ file: FileData; actions: FileActions; isDeleting?: boolean }>) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <MenuTrigger label={file.filename} />
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => actions.onDownload(file.uuid)}>
           <Download />
-          Download
+          {t("common.download")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => actions.onPreview(file)}>
           <Eye />
-          Preview
+          {t("common.preview")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => actions.onShare(file)}>
           <Share2 />
-          Share
+          {t("common.share")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => actions.onRename(file.uuid, file.filename)}>
           <Pencil />
-          Rename
+          {t("common.rename")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => actions.onMove(file)}>
           <FolderInput />
-          Move
+          {t("common.move")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive disabled={isDeleting} onSelect={() => actions.onDelete(file)}>
           <Trash2 />
-          Move to the trash
+          {t("common.moveToTrash")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -84,22 +87,23 @@ export function FileMenu({
 }
 
 export function FolderMenu({ folder, actions }: Readonly<{ folder: FolderData; actions: FolderActions }>) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <MenuTrigger label={folder.name} />
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => actions.onRename(folder)}>
           <Pencil />
-          Rename
+          {t("common.rename")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => actions.onMove(folder)}>
           <FolderInput />
-          Move
+          {t("common.move")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={() => actions.onDelete(folder)}>
           <Trash2 />
-          Move to the trash
+          {t("common.moveToTrash")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

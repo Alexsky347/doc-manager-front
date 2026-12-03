@@ -1,6 +1,7 @@
 import type { UploadItem } from "@/hooks/useUploadQueue";
 import { formatFileSize } from "@/services/fileService";
 import { CheckCircle2, Loader2, X, XCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface UploadPanelProps {
   readonly uploads: UploadItem[];
@@ -11,13 +12,14 @@ interface UploadPanelProps {
  * Progress of the uploads in progress, bottom right of the screen.
  */
 export function UploadPanel({ uploads, onDismiss }: Readonly<UploadPanelProps>) {
+  const { t } = useTranslation();
   if (uploads.length === 0) {
     return null;
   }
 
   return (
     <div className="fixed bottom-4 right-4 left-4 z-40 max-h-72 overflow-y-auto rounded-lg border bg-card p-3 shadow-lg sm:left-auto sm:w-96">
-      <p className="mb-2 text-sm font-semibold">Uploads</p>
+      <p className="mb-2 text-sm font-semibold">{t("upload.title")}</p>
       <ul className="space-y-3">
         {uploads.map((item) => {
           const percent = item.size > 0 ? Math.round((item.loaded / item.size) * 100) : 100;
@@ -33,13 +35,13 @@ export function UploadPanel({ uploads, onDismiss }: Readonly<UploadPanelProps>) 
                   {item.name}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {item.status === "queued" ? "Waiting" : item.status === "error" ? "Failed" : `${percent}%`}
+                  {item.status === "queued" ? t("upload.waiting") : item.status === "error" ? t("upload.failed") : `${percent}%`}
                 </span>
                 {(item.status === "done" || item.status === "error") && (
                   <button
                     type="button"
                     onClick={() => onDismiss(item.id)}
-                    aria-label={`Hide ${item.name}`}
+                    aria-label={t("upload.hide", { name: item.name })}
                     className="shrink-0 text-muted-foreground hover:text-foreground"
                   >
                     <X className="h-4 w-4" />

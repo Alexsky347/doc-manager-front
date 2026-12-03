@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface RenameDialogProps {
   readonly open: boolean;
@@ -26,6 +27,7 @@ export function RenameDialog({
   onCancel,
   isRenaming,
 }: Readonly<RenameDialogProps>) {
+  const { t } = useTranslation();
   // Separate filename and extension
   const getNameAndExtension = (filename: string) => {
     const lastDotIndex = filename.lastIndexOf(".");
@@ -64,15 +66,15 @@ export function RenameDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Rename File</DialogTitle>
+          <DialogTitle>{t("rename.title")}</DialogTitle>
           <DialogDescription>
-            Enter a new name for your file. The extension will remain {extension || "unchanged"}.
+            {extension ? t("rename.description", { extension }) : t("rename.descriptionNoExtension")}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
             <Label htmlFor="filename">
-              New filename{extension && <span className="text-muted-foreground ml-1">({extension})</span>}
+              {t("rename.label")}{extension && <span className="text-muted-foreground ml-1">({extension})</span>}
             </Label>
             <div className="flex items-center gap-2">
               <Input
@@ -102,7 +104,7 @@ export function RenameDialog({
             onClick={onCancel}
             disabled={isRenaming}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             onClick={handleConfirm}
@@ -112,7 +114,7 @@ export function RenameDialog({
               newName.trim() === initialName
             }
           >
-            {isRenaming ? "Renaming..." : "Rename"}
+            {isRenaming ? t("rename.renaming") : t("common.rename")}
           </Button>
         </DialogFooter>
       </DialogContent>

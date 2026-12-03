@@ -12,14 +12,11 @@ import { formatDate, shareApi, shareUrl } from "@/services/fileService";
 import type { FileData } from "@/types/file";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Link2, Loader2, Lock, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
-const EXPIRY_CHOICES = [
-  { days: 1, label: "1 day" },
-  { days: 7, label: "7 days" },
-  { days: 30, label: "30 days" },
-  { days: 0, label: "Never" },
-];
+// Days before the link expires, 0 for never
+const EXPIRY_CHOICES = [1, 7, 30, 0];
 
 interface ShareDialogProps {
   readonly file: FileData | null;
@@ -30,6 +27,7 @@ interface ShareDialogProps {
  * Public links of a file: create one (expiry, optional password), copy, revoke.
  */
 export function ShareDialog({ file, onClose }: Readonly<ShareDialogProps>) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [expiresInDays, setExpiresInDays] = useState(7);
   const [password, setPassword] = useState("");
@@ -71,8 +69,8 @@ export function ShareDialog({ file, onClose }: Readonly<ShareDialogProps>) {
     <Dialog open={file !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="truncate pr-8">Share "{file?.filename}"</DialogTitle>
-          <DialogDescription>Anyone with a link can open the file, without an account.</DialogDescription>
+          <DialogTitle className="truncate pr-8">{t("share.title", { name: file?.filename })}</DialogTitle>
+          <DialogDescription>{t("share.description")}</DialogDescription>
         </DialogHeader>
 
         <form
@@ -85,21 +83,21 @@ export function ShareDialog({ file, onClose }: Readonly<ShareDialogProps>) {
           }}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium">Expires after</span>
-            {EXPIRY_CHOICES.map((choice) => (
+            <span className="text-sm font-medium">{t("share.expiresAfter")}</span>
+            {EXPIRY_CHOICES.map((days) => (
               <Button
-                key={choice.days}
+                key={days}
                 type="button"
                 size="sm"
-                variant={expiresInDays === choice.days ? "default" : "outline"}
-                onClick={() => setExpiresInDays(choice.days)}
+                variant={expiresInDays === days ? "default" : "outline"}
+                onClick={() => setExpiresInDays(days)}
               >
-                {choice.label}
+                {days > 0 ? t("share.days", { count: days }) : t("share.never")}
               </Button>
             ))}
           </div>
           <div className="space-y-1">
-            <Label htmlFor="share-password">Password (optional)</Label>
+            <Label htmlFor="share-password">{t("share.password")}</Label>
             <Input
               id="share-password"
               type="password"
@@ -111,13 +109,13 @@ export function ShareDialog({ file, onClose }: Readonly<ShareDialogProps>) {
           {createLink.error && <p className="text-sm text-red-600">{createLink.error.message}</p>}
           <Button type="submit" disabled={createLink.isPending}>
             <Link2 className="mr-2 h-4 w-4" />
-            {createLink.isPending ? "Creating..." : "Create link"}
+            {createLink.isPending ? t("share.creating") : t("share.create")}
           </Button>
         </form>
 
         <div className="max-h-72 space-y-2 overflow-y-auto">
           {links.isLoading && <Loader2 className="mx-auto h-6 w-6 animate-spin" />}
-          {links.data?.length === 0 && <p className="text-sm text-muted-foreground">No link yet.</p>}
+          {links.data?.length === 0 && <p className="text-sm text-muted-foreground">{t("share.none")}</p>}
           {links.data?.map((link) => {
             const { expired } = link;
             return (
@@ -129,15 +127,15 @@ export function ShareDialog({ file, onClose }: Readonly<ShareDialogProps>) {
                   <p className="text-xs text-muted-foreground">
                     {link.has_password && <Lock className="mr-1 inline h-3 w-3" />}
                     {expired
-                      ? "Expired"
+                      ? t("share.expired")
                       : link.expires_at > 0
-                        ? `Expires ${formatDate(link.expires_at)}`
-                        : "Never expires"}
-                    {` · ${link.download_count} download${link.download_count === 1 ? "" : "s"}`}
+                        ? t("share.expires", { date: formatDate(link.expires_at) })
+                        : t("share.neverExpires")}
+                    {` · ${t("share.downloads", { count: link.download_count })}`}
                   </p>
                 </div>
                 {!expired && (
-                  <Button size="sm" variant="outline" onClick={() => copy(link.token)} title="Copy link">
+                  <Button size="sm" variant="outline" onClick={() => copy(link.token)} title={t("share.copy")}>
                     {copiedToken === link.token ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </Button>
                 )}
@@ -146,7 +144,7 @@ export function ShareDialog({ file, onClose }: Readonly<ShareDialogProps>) {
                   variant="destructive"
                   onClick={() => revokeLink.mutate(link.uuid)}
                   disabled={revokeLink.isPending}
-                  title="Revoke link"
+                  title={t("share.revoke")}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

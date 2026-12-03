@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { errorMessage } from "@/lib/errors";
 import { fileApi } from "@/services/fileService";
 import { useQueryClient } from "@tanstack/react-query";
@@ -58,7 +59,7 @@ export function useUploadQueue() {
           queryClient.invalidateQueries({ queryKey: ["files"] });
           queryClient.invalidateQueries({ queryKey: ["file-counts"] });
         } catch (error) {
-          const message = errorMessage(error, "Upload failed");
+          const message = errorMessage(error, i18n.t("toast.uploadFailed"));
           update(item.id, { status: "error", error: message });
           toast.error(`${file.name}: ${message}`);
         }

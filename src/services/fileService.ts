@@ -1,5 +1,6 @@
 import { FileService } from "@/generated/file_service_pb";
 import type { FileData, FolderData, PublicSharedFile, ShareLinkData, UserUsageData } from "@/types/file";
+import i18n from "@/i18n";
 import { getValidToken, keycloak } from "@/lib/keycloak";
 import {
   Code,
@@ -50,7 +51,7 @@ type OperationResult = { success: boolean; message: string };
 const operation = async (call: Promise<OperationResult>): Promise<OperationResult> => {
   const response = await call;
   if (!response.success) {
-    throw new Error(response.message || "Operation failed");
+    throw new Error(response.message || i18n.t("errors.generic"));
   }
   return { success: response.success, message: response.message };
 };
@@ -79,8 +80,8 @@ const putWithProgress = (
     request.onload = () =>
       request.status >= 200 && request.status < 300
         ? resolve()
-        : reject(new Error(`Upload failed: ${request.status} ${request.statusText}`));
-    request.onerror = () => reject(new Error("Upload failed: network error"));
+        : reject(new Error(`${i18n.t("toast.uploadFailed")} (HTTP ${request.status})`));
+    request.onerror = () => reject(new Error(i18n.t("errors.unreachable")));
     request.send(file);
   });
 
@@ -167,7 +168,7 @@ export const fileApi = {
     );
 
     if (!ticket.success) {
-      throw new Error(ticket.message || "Upload failed");
+      throw new Error(ticket.message || i18n.t("errors.generic"));
     }
 
     // 2. The file goes straight to the storage, not through the backend.
@@ -177,7 +178,7 @@ export const fileApi = {
     // 3. Only a confirmed upload is listed (the backend checks the stored size)
     const confirmation = await client.confirmUpload({ uuid: ticket.uuid });
     if (!confirmation.success) {
-      throw new Error(confirmation.message || "Upload failed");
+      throw new Error(confirmation.message || i18n.t("errors.generic"));
     }
 
     return {
@@ -198,7 +199,7 @@ export const fileApi = {
   createFolder: async ({ name, parentUuid }: { name: string; parentUuid: string }): Promise<FolderData> => {
     const response = await getClient().createFolder({ name, parentUuid });
     if (!response.success || !response.folder) {
-      throw new Error(response.message || "Could not create the folder");
+      throw new Error(response.message || i18n.t("errors.generic"));
     }
     return toFolderData(response.folder);
   },
@@ -236,7 +237,7 @@ export const fileApi = {
     const response = await client.getDownloadUrl({ uuid, inline: true });
 
     if (!response.success) {
-      throw new Error(response.message || "Preview failed");
+      throw new Error(response.message || i18n.t("errors.generic"));
     }
     return toSameOrigin(response.url);
   },
@@ -248,7 +249,7 @@ export const fileApi = {
     );
 
     if (!response.success) {
-      throw new Error(response.message || "Download failed");
+      throw new Error(response.message || i18n.t("errors.generic"));
     }
 
     // The storage answers with "Content-Disposition: attachment": the browser
@@ -266,21 +267,22 @@ export const isImageFile = (filename: string): boolean =>
   previewKind(filename) === "image";
 
 export const formatFileSize = (bytes: number): string => {
+  const units = [i18n.t("units.bytes"), i18n.t("units.kb"), i18n.t("units.mb"), i18n.t("units.gb")];
   if (bytes === 0) {
-    return "0 Bytes";
+    return `0 ${units[0]}`;
   }
   const k = 1024;
-  const sizes = ["Bytes", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), units.length - 1);
+  const value = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(bytes / Math.pow(k, i));
+  return `${value} ${units[i]}`;
 };
 
 export const formatDate = (timestamp: number): string => {
   try {
     const date = new Date(timestamp);
-    return date.toLocaleDateString() + " " + date.toLocaleTimeString();
+    return date.toLocaleString(i18n.language);
   } catch {
-    return "Invalid Date";
+    return "";
   }
 };
 
@@ -351,7 +353,7 @@ export const shareApi = {
   }): Promise<ShareLinkData> => {
     const response = await getClient().createShareLink({ fileUuid, expiresInDays, password });
     if (!response.success || !response.link) {
-      throw new Error(response.message || "Could not create the link");
+      throw new Error(response.message || i18n.t("errors.generic"));
     }
     return toShareLinkData(response.link);
   },
@@ -359,7 +361,7 @@ export const shareApi = {
   list: async (fileUuid: string): Promise<ShareLinkData[]> => {
     const response = await getClient().listShareLinks({ uuid: fileUuid });
     if (!response.success) {
-      throw new Error(response.message || "Could not load the links");
+      throw new Error(response.message || i18n.t("errors.generic"));
     }
     return response.links.map(toShareLinkData);
   },
@@ -371,7 +373,7 @@ export const adminApi = {
   usage: async (): Promise<{ users: UserUsageData[]; totalBytes: number }> => {
     const response = await getClient().getUsageStats({});
     if (!response.success) {
-      throw new Error(response.message || "Could not load the statistics");
+      throw new Error(response.message || i18n.t("errors.generic"));
     }
     return {
       totalBytes: Number(response.totalBytes),
@@ -404,7 +406,7 @@ export const publicShareApi = {
   view: async (token: string): Promise<PublicSharedFile> => {
     const response = await fetch(publicShare(token));
     if (!response.ok) {
-      throw new ShareAccessError("This link does not work", response.status);
+      throw new ShareAccessError(i18n.t("public.notWorking"), response.status);
     }
     return response.json();
   },
@@ -418,7 +420,11 @@ export const publicShareApi = {
     });
     if (!response.ok) {
       throw new ShareAccessError(
-        response.status === 403 ? "Wrong password" : response.status === 429 ? "Too many attempts, try again in a minute" : "This link does not work",
+        response.status === 403
+          ? i18n.t("public.wrongPassword")
+          : response.status === 429
+            ? i18n.t("public.tooManyAttempts")
+            : i18n.t("public.notWorking"),
         response.status,
       );
     }
@@ -439,7 +445,7 @@ const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
 // "3 hours ago", "yesterday"...; the exact date belongs in a title attribute
 export const formatRelativeDate = (timestamp: number, now = Date.now()): string => {
   const seconds = Math.round((timestamp - now) / 1000);
-  const format = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  const format = new Intl.RelativeTimeFormat(i18n.language, { numeric: "auto" });
   for (const [unit, unitSeconds] of RELATIVE_UNITS) {
     if (Math.abs(seconds) >= unitSeconds) {
       return format.format(Math.round(seconds / unitSeconds), unit);
