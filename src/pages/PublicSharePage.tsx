@@ -1,7 +1,8 @@
+import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { PreviewBody } from "@/components/PreviewDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatDate, formatFileSize, getFileIcon, publicShareApi } from "@/services/fileService";
+import { formatDate, formatFileSize, publicShareApi } from "@/services/fileService";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Download, Eye, Loader2, Lock } from "lucide-react";
 import { useState } from "react";
@@ -60,7 +61,7 @@ export default function PublicSharePage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 p-4 py-10">
       <div className="flex items-center gap-4">
-        <span className="text-5xl">{getFileIcon(file.filename)}</span>
+        <FileTypeIcon filename={file.filename} className="h-12 w-12 shrink-0" />
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold" title={file.filename}>
             {file.filename}

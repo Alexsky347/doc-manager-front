@@ -93,6 +93,8 @@ export const fileApi = {
       limit?: number;
       trash?: boolean;
       folderUuid?: string;
+      // newest (default), oldest, name, name_desc, largest, smallest
+      sort?: string;
     } = {},
   ): Promise<{ files: FileData[]; hasMore: boolean; folders: FolderData[]; path: FolderData[] }> => {
     const client = getClient();
@@ -104,6 +106,7 @@ export const fileApi = {
         limit: params.limit || 20,
         trash: params.trash ?? false,
         folderUuid: params.folderUuid || "",
+        sort: params.sort || "newest",
       },
     );
 
@@ -259,31 +262,6 @@ export const fileApi = {
 };
 
 // Helper functions for file display
-export const getFileIcon = (filename: string): string => {
-  const ext = filename.split(".").pop()?.toLowerCase();
-  const iconMap: Record<string, string> = {
-    pdf: "📄",
-    doc: "📝",
-    docx: "📝",
-    txt: "📝",
-    jpg: "🖼️",
-    jpeg: "🖼️",
-    png: "🖼️",
-    gif: "🖼️",
-    svg: "🖼️",
-    mp4: "🎥",
-    avi: "🎥",
-    mov: "🎥",
-    mp3: "🎵",
-    wav: "🎵",
-    zip: "📦",
-    rar: "📦",
-    tar: "📦",
-    gz: "📦",
-  };
-  return iconMap[ext || ""] || "📎";
-};
-
 export const isImageFile = (filename: string): boolean =>
   previewKind(filename) === "image";
 
@@ -447,4 +425,25 @@ export const publicShareApi = {
     const { url } = (await response.json()) as { url: string };
     return toSameOrigin(url);
   },
+};
+
+const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+  ["year", 365 * 24 * 3600],
+  ["month", 30 * 24 * 3600],
+  ["week", 7 * 24 * 3600],
+  ["day", 24 * 3600],
+  ["hour", 3600],
+  ["minute", 60],
+];
+
+// "3 hours ago", "yesterday"...; the exact date belongs in a title attribute
+export const formatRelativeDate = (timestamp: number, now = Date.now()): string => {
+  const seconds = Math.round((timestamp - now) / 1000);
+  const format = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  for (const [unit, unitSeconds] of RELATIVE_UNITS) {
+    if (Math.abs(seconds) >= unitSeconds) {
+      return format.format(Math.round(seconds / unitSeconds), unit);
+    }
+  }
+  return format.format(0, "minute");
 };
