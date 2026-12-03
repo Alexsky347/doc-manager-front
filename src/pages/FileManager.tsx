@@ -6,14 +6,16 @@ import { FileUpload } from "@/components/FileUpload";
 import { MoveDialog } from "@/components/MoveDialog";
 import { PreviewDialog } from "@/components/PreviewDialog";
 import { RenameDialog } from "@/components/RenameDialog";
+import { ShareDialog } from "@/components/ShareDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/useAuth";
 import { fileApi } from "@/services/fileService";
 import type { FileData, FolderData } from "@/types/file";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, FileText, FolderPlus, Home, Image as ImageIcon, Loader2, LogOut, Search, Trash2, Upload, X } from "lucide-react";
+import { ChevronRight, FileText, FolderPlus, Home, Image as ImageIcon, Loader2, LogOut, Search, Shield, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 const ALL = "all";
 const IMAGES = "images";
@@ -77,6 +79,7 @@ export default function FileManager() {
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [renamingFile, setRenamingFile] = useState<{ uuid: string; filename: string } | null>(null);
   const [previewFile, setPreviewFile] = useState<FileData | null>(null);
+  const [sharingFile, setSharingFile] = useState<FileData | null>(null);
   // File to delete for good, from the trash
   const [purgingFileUuid, setPurgingFileUuid] = useState<string | null>(null);
   const [emptyTrashOpen, setEmptyTrashOpen] = useState(false);
@@ -94,7 +97,7 @@ export default function FileManager() {
   const isMobile = useIsMobile();
   const showHeader = useScrollDirection();
   const queryClient = useQueryClient();
-  const { logout } = useAuth();
+  const { logout, isAdmin } = useAuth();
 
   // Debounce search query
   useEffect(() => {
@@ -402,6 +405,7 @@ export default function FileManager() {
             onPreview={setPreviewFile}
             onRename={handleRename}
             onMove={(moved) => setMoving({ name: moved.filename, uuid: moved.uuid, isFolder: false, from: moved.folder_uuid })}
+            onShare={setSharingFile}
             onRestore={(uuid) => restoreMutation.mutate(uuid)}
             onPurge={setPurgingFileUuid}
             isDeleting={
@@ -433,6 +437,14 @@ export default function FileManager() {
                 <Upload className="mr-2 h-5 w-5" />
                 {uploadMutation.isPending ? "Uploading..." : "Upload Files"}
               </Button>
+              {isAdmin && (
+                <Button asChild size="lg" variant="outline" className="flex-1 md:flex-initial">
+                  <Link to="/admin">
+                    <Shield className="mr-2 h-5 w-5" />
+                    Admin
+                  </Link>
+                </Button>
+              )}
               <Button onClick={logout} size="lg" variant="outline" className="flex-1 md:flex-initial">
                 <LogOut className="mr-2 h-5 w-5" />
                 Logout
@@ -651,6 +663,8 @@ export default function FileManager() {
         confirmLabel="Empty trash"
         isLoading={emptyTrashMutation.isPending}
       />
+
+      <ShareDialog file={sharingFile} onClose={() => setSharingFile(null)} />
 
       <FolderNameDialog
         open={newFolderOpen}

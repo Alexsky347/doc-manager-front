@@ -25,3 +25,32 @@ export interface FolderData {
   created_at: number;
   deleted_at: number; // milliseconds, 0 when not in the trash
 }
+
+export interface ShareLinkData {
+  uuid: string;
+  token: string;
+  created_at: number;
+  expires_at: number; // 0: never
+  has_password: boolean;
+  download_count: number;
+  last_access_at: number; // 0: never used
+}
+
+export interface UserUsageData {
+  username: string;
+  files: number;
+  bytes: number;
+  trash_files: number;
+  trash_bytes: number;
+  folders: number;
+  share_links: number;
+}
+
+// What a share link shows to a visitor without an account
+export interface PublicSharedFile {
+  filename: string;
+  size: number;
+  previewable: boolean;
+  passwordRequired: boolean;
+  expiresAt: string | null;
+}

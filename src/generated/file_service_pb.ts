@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file file_service.proto.
  */
 export const file_file_service: GenFile = /*@__PURE__*/
-  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SK2NvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8iYwoWQ3JlYXRlVXBsb2FkVXJsUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCRIMCgRzaXplGAIgASgDEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRITCgtmb2xkZXJfdXVpZBgEIAEoCSKHAQoXQ3JlYXRlVXBsb2FkVXJsUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEgwKBHV1aWQYAyABKAkSEgoKdXBsb2FkX3VybBgEIAEoCRIUCgxjb250ZW50X3R5cGUYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoAyI1ChVHZXREb3dubG9hZFVybFJlcXVlc3QSDAoEdXVpZBgBIAEoCRIOCgZpbmxpbmUYAiABKAgiRwoWR2V0RG93bmxvYWRVcmxSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSCwoDdXJsGAMgASgJIiEKEUZpbGVEZWxldGVSZXF1ZXN0EgwKBHV1aWQYASABKAkiFwoHRmlsZVJlZhIMCgR1dWlkGAEgASgJIhMKEUVtcHR5VHJhc2hSZXF1ZXN0IjYKEUZpbGVSZW5hbWVSZXF1ZXN0EgwKBHV1aWQYASABKAkSEwoLbmV3RmlsZW5hbWUYAiABKAkiOQoVRmlsZU9wZXJhdGlvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSKOAQoUTGlzdFVzZXJGaWxlc1JlcXVlc3QSEAoIdXNlcm5hbWUYASABKAkSDgoGc2VhcmNoGAIgASgJEg4KBmZpbHRlchgDIAEoCRIRCglsYXN0X3V1aWQYBCABKAkSDQoFbGltaXQYBSABKAUSDQoFdHJhc2gYBiABKAgSEwoLZm9sZGVyX3V1aWQYByABKAkinwEKCEZpbGVJbmZvEhMKC29iamVjdF9uYW1lGAEgASgJEhAKCGZpbGVuYW1lGAIgASgJEgwKBHNpemUYAyABKAMSFQoNbGFzdF9tb2RpZmllZBgEIAEoAxIQCghmaWxlX3VybBgFIAEoCRIMCgR1dWlkGAYgASgJEhIKCmRlbGV0ZWRfYXQYByABKAMSEwoLZm9sZGVyX3V1aWQYCCABKAkiogIKFUxpc3RVc2VyRmlsZXNSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSRAoFZmlsZXMYAyADKAsyNS5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVJbmZvEhAKCGhhc19tb3JlGAQgASgIEkgKB2ZvbGRlcnMYBSADKAsyNy5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZvbGRlckluZm8SRQoEcGF0aBgGIAMoCzI3LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRm9sZGVySW5mbyImChRHZXRGaWxlQ291bnRzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkiWAoVR2V0RmlsZUNvdW50c1Jlc3BvbnNlEg0KBXRvdGFsGAEgASgFEg4KBmltYWdlcxgCIAEoBRIRCglkb2N1bWVudHMYAyABKAUSDQoFdHJhc2gYBCABKAUiZQoKRm9sZGVySW5mbxIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLcGFyZW50X3V1aWQYAyABKAkSEgoKY3JlYXRlZF9hdBgEIAEoAxISCgpkZWxldGVkX2F0GAUgASgDIjgKE0NyZWF0ZUZvbGRlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgtwYXJlbnRfdXVpZBgCIAEoCSKBAQoUQ3JlYXRlRm9sZGVyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEkcKBmZvbGRlchgDIAEoCzI3LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRm9sZGVySW5mbyIxChNSZW5hbWVGb2xkZXJSZXF1ZXN0EgwKBHV1aWQYASABKAkSDAoEbmFtZRgCIAEoCSIwCgtNb3ZlUmVxdWVzdBIMCgR1dWlkGAEgASgJEhMKC2ZvbGRlcl91dWlkGAIgASgJMrcTCgtGaWxlU2VydmljZRKcAQoPQ3JlYXRlVXBsb2FkVXJsEkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVVcGxvYWRVcmxSZXF1ZXN0GkQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVVcGxvYWRVcmxSZXNwb25zZRKJAQoNQ29uZmlybVVwbG9hZBI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpkBCg5HZXREb3dubG9hZFVybBJCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RG93bmxvYWRVcmxSZXF1ZXN0GkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXREb3dubG9hZFVybFJlc3BvbnNlEpABCgpEZWxldGVGaWxlEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlRGVsZXRlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEocBCgtSZXN0b3JlRmlsZRI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEoUBCglQdXJnZUZpbGUSNC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZWYaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKQAQoKRW1wdHlUcmFzaBI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRW1wdHlUcmFzaFJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKQAQoKUmVuYW1lRmlsZRI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlbmFtZVJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKWAQoNTGlzdFVzZXJGaWxlcxJBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTGlzdFVzZXJGaWxlc1JlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkxpc3RVc2VyRmlsZXNSZXNwb25zZRKWAQoNR2V0RmlsZUNvdW50cxJBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RmlsZUNvdW50c1JlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkdldEZpbGVDb3VudHNSZXNwb25zZRKTAQoMQ3JlYXRlRm9sZGVyEkAuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVGb2xkZXJSZXF1ZXN0GkEuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVGb2xkZXJSZXNwb25zZRKUAQoMUmVuYW1lRm9sZGVyEkAuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5SZW5hbWVGb2xkZXJSZXF1ZXN0GkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USiAEKDERlbGV0ZUZvbGRlchI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEokBCg1SZXN0b3JlRm9sZGVyEjQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlUmVmGkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2UShwEKC1B1cmdlRm9sZGVyEjQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlUmVmGkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USiAEKCE1vdmVGaWxlEjguY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5Nb3ZlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEooBCgpNb3ZlRm9sZGVyEjguY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5Nb3ZlUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlQiUKEmlvLnF1YXJrdXMuZXhhbXBsZUINRmlsZUluZm9Qcm90b1ABYgZwcm90bzM");
+  fileDesc("ChJmaWxlX3NlcnZpY2UucHJvdG8SK2NvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8iYwoWQ3JlYXRlVXBsb2FkVXJsUmVxdWVzdBIQCghmaWxlbmFtZRgBIAEoCRIMCgRzaXplGAIgASgDEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRITCgtmb2xkZXJfdXVpZBgEIAEoCSKHAQoXQ3JlYXRlVXBsb2FkVXJsUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEgwKBHV1aWQYAyABKAkSEgoKdXBsb2FkX3VybBgEIAEoCRIUCgxjb250ZW50X3R5cGUYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoAyI1ChVHZXREb3dubG9hZFVybFJlcXVlc3QSDAoEdXVpZBgBIAEoCRIOCgZpbmxpbmUYAiABKAgiRwoWR2V0RG93bmxvYWRVcmxSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSCwoDdXJsGAMgASgJIiEKEUZpbGVEZWxldGVSZXF1ZXN0EgwKBHV1aWQYASABKAkiFwoHRmlsZVJlZhIMCgR1dWlkGAEgASgJIhMKEUVtcHR5VHJhc2hSZXF1ZXN0IjYKEUZpbGVSZW5hbWVSZXF1ZXN0EgwKBHV1aWQYASABKAkSEwoLbmV3RmlsZW5hbWUYAiABKAkiOQoVRmlsZU9wZXJhdGlvblJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSKOAQoUTGlzdFVzZXJGaWxlc1JlcXVlc3QSEAoIdXNlcm5hbWUYASABKAkSDgoGc2VhcmNoGAIgASgJEg4KBmZpbHRlchgDIAEoCRIRCglsYXN0X3V1aWQYBCABKAkSDQoFbGltaXQYBSABKAUSDQoFdHJhc2gYBiABKAgSEwoLZm9sZGVyX3V1aWQYByABKAkinwEKCEZpbGVJbmZvEhMKC29iamVjdF9uYW1lGAEgASgJEhAKCGZpbGVuYW1lGAIgASgJEgwKBHNpemUYAyABKAMSFQoNbGFzdF9tb2RpZmllZBgEIAEoAxIQCghmaWxlX3VybBgFIAEoCRIMCgR1dWlkGAYgASgJEhIKCmRlbGV0ZWRfYXQYByABKAMSEwoLZm9sZGVyX3V1aWQYCCABKAkiogIKFUxpc3RVc2VyRmlsZXNSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSRAoFZmlsZXMYAyADKAsyNS5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVJbmZvEhAKCGhhc19tb3JlGAQgASgIEkgKB2ZvbGRlcnMYBSADKAsyNy5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZvbGRlckluZm8SRQoEcGF0aBgGIAMoCzI3LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRm9sZGVySW5mbyImChRHZXRGaWxlQ291bnRzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkiWAoVR2V0RmlsZUNvdW50c1Jlc3BvbnNlEg0KBXRvdGFsGAEgASgFEg4KBmltYWdlcxgCIAEoBRIRCglkb2N1bWVudHMYAyABKAUSDQoFdHJhc2gYBCABKAUiZQoKRm9sZGVySW5mbxIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLcGFyZW50X3V1aWQYAyABKAkSEgoKY3JlYXRlZF9hdBgEIAEoAxISCgpkZWxldGVkX2F0GAUgASgDIjgKE0NyZWF0ZUZvbGRlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgtwYXJlbnRfdXVpZBgCIAEoCSKBAQoUQ3JlYXRlRm9sZGVyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEkcKBmZvbGRlchgDIAEoCzI3LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRm9sZGVySW5mbyIxChNSZW5hbWVGb2xkZXJSZXF1ZXN0EgwKBHV1aWQYASABKAkSDAoEbmFtZRgCIAEoCSIwCgtNb3ZlUmVxdWVzdBIMCgR1dWlkGAEgASgJEhMKC2ZvbGRlcl91dWlkGAIgASgJIpoBCg1TaGFyZUxpbmtJbmZvEgwKBHV1aWQYASABKAkSDQoFdG9rZW4YAiABKAkSEgoKY3JlYXRlZF9hdBgDIAEoAxISCgpleHBpcmVzX2F0GAQgASgDEhQKDGhhc19wYXNzd29yZBgFIAEoCBIWCg5kb3dubG9hZF9jb3VudBgGIAEoBRIWCg5sYXN0X2FjY2Vzc19hdBgHIAEoAyJWChZDcmVhdGVTaGFyZUxpbmtSZXF1ZXN0EhEKCWZpbGVfdXVpZBgBIAEoCRIXCg9leHBpcmVzX2luX2RheXMYAiABKAUSEAoIcGFzc3dvcmQYAyABKAkihQEKF0NyZWF0ZVNoYXJlTGlua1Jlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCRJICgRsaW5rGAMgASgLMjouY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5TaGFyZUxpbmtJbmZvIoUBChZMaXN0U2hhcmVMaW5rc1Jlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCRJJCgVsaW5rcxgDIAMoCzI6LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uU2hhcmVMaW5rSW5mbyITChFVc2FnZVN0YXRzUmVxdWVzdCKLAQoJVXNlclVzYWdlEhAKCHVzZXJuYW1lGAEgASgJEg0KBWZpbGVzGAIgASgDEg0KBWJ5dGVzGAMgASgDEhMKC3RyYXNoX2ZpbGVzGAQgASgDEhMKC3RyYXNoX2J5dGVzGAUgASgDEg8KB2ZvbGRlcnMYBiABKAMSEwoLc2hhcmVfbGlua3MYByABKAMikgEKElVzYWdlU3RhdHNSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSRQoFdXNlcnMYAyADKAsyNi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLlVzZXJVc2FnZRITCgt0b3RhbF9ieXRlcxgEIAEoAzKFGAoLRmlsZVNlcnZpY2USnAEKD0NyZWF0ZVVwbG9hZFVybBJDLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uQ3JlYXRlVXBsb2FkVXJsUmVxdWVzdBpELmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uQ3JlYXRlVXBsb2FkVXJsUmVzcG9uc2USiQEKDUNvbmZpcm1VcGxvYWQSNC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZWYaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKZAQoOR2V0RG93bmxvYWRVcmwSQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkdldERvd25sb2FkVXJsUmVxdWVzdBpDLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uR2V0RG93bmxvYWRVcmxSZXNwb25zZRKQAQoKRGVsZXRlRmlsZRI+LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZURlbGV0ZVJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKHAQoLUmVzdG9yZUZpbGUSNC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZWYaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKFAQoJUHVyZ2VGaWxlEjQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlUmVmGkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USkAEKCkVtcHR5VHJhc2gSPi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkVtcHR5VHJhc2hSZXF1ZXN0GkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USkAEKClJlbmFtZUZpbGUSPi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZW5hbWVSZXF1ZXN0GkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5GaWxlT3BlcmF0aW9uUmVzcG9uc2USlgEKDUxpc3RVc2VyRmlsZXMSQS5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkxpc3RVc2VyRmlsZXNSZXF1ZXN0GkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5MaXN0VXNlckZpbGVzUmVzcG9uc2USlgEKDUdldEZpbGVDb3VudHMSQS5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkdldEZpbGVDb3VudHNSZXF1ZXN0GkIuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5HZXRGaWxlQ291bnRzUmVzcG9uc2USkwEKDENyZWF0ZUZvbGRlchJALmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uQ3JlYXRlRm9sZGVyUmVxdWVzdBpBLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uQ3JlYXRlRm9sZGVyUmVzcG9uc2USlAEKDFJlbmFtZUZvbGRlchJALmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uUmVuYW1lRm9sZGVyUmVxdWVzdBpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEogBCgxEZWxldGVGb2xkZXISNC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZWYaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKJAQoNUmVzdG9yZUZvbGRlchI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEocBCgtQdXJnZUZvbGRlchI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEogBCghNb3ZlRmlsZRI4LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTW92ZVJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKKAQoKTW92ZUZvbGRlchI4LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uTW92ZVJlcXVlc3QaQi5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVPcGVyYXRpb25SZXNwb25zZRKcAQoPQ3JlYXRlU2hhcmVMaW5rEkMuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVTaGFyZUxpbmtSZXF1ZXN0GkQuY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5DcmVhdGVTaGFyZUxpbmtSZXNwb25zZRKLAQoOTGlzdFNoYXJlTGlua3MSNC5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkZpbGVSZWYaQy5jb20uZG9jdW1lbnQubWFuYWdlci5iYWNrZW5kLmdycGMuZmlsZV9pbmZvLkxpc3RTaGFyZUxpbmtzUmVzcG9uc2USiwEKD1Jldm9rZVNoYXJlTGluaxI0LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZVJlZhpCLmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uRmlsZU9wZXJhdGlvblJlc3BvbnNlEpABCg1HZXRVc2FnZVN0YXRzEj4uY29tLmRvY3VtZW50Lm1hbmFnZXIuYmFja2VuZC5ncnBjLmZpbGVfaW5mby5Vc2FnZVN0YXRzUmVxdWVzdBo/LmNvbS5kb2N1bWVudC5tYW5hZ2VyLmJhY2tlbmQuZ3JwYy5maWxlX2luZm8uVXNhZ2VTdGF0c1Jlc3BvbnNlQiUKEmlvLnF1YXJrdXMuZXhhbXBsZUINRmlsZUluZm9Qcm90b1ABYgZwcm90bzM");
 
 /**
  * @generated from message com.document.manager.backend.grpc.file_info.CreateUploadUrlRequest
@@ -603,6 +603,244 @@ export const MoveRequestSchema: GenMessage<MoveRequest> = /*@__PURE__*/
   messageDesc(file_file_service, 18);
 
 /**
+ * @generated from message com.document.manager.backend.grpc.file_info.ShareLinkInfo
+ */
+export type ShareLinkInfo = Message<"com.document.manager.backend.grpc.file_info.ShareLinkInfo"> & {
+  /**
+   * @generated from field: string uuid = 1;
+   */
+  uuid: string;
+
+  /**
+   * secret part of the public URL
+   *
+   * @generated from field: string token = 2;
+   */
+  token: string;
+
+  /**
+   * timestamp in milliseconds
+   *
+   * @generated from field: int64 created_at = 3;
+   */
+  createdAt: bigint;
+
+  /**
+   * timestamp in milliseconds, 0: never
+   *
+   * @generated from field: int64 expires_at = 4;
+   */
+  expiresAt: bigint;
+
+  /**
+   * @generated from field: bool has_password = 5;
+   */
+  hasPassword: boolean;
+
+  /**
+   * @generated from field: int32 download_count = 6;
+   */
+  downloadCount: number;
+
+  /**
+   * timestamp in milliseconds, 0: never used
+   *
+   * @generated from field: int64 last_access_at = 7;
+   */
+  lastAccessAt: bigint;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.ShareLinkInfo.
+ * Use `create(ShareLinkInfoSchema)` to create a new message.
+ */
+export const ShareLinkInfoSchema: GenMessage<ShareLinkInfo> = /*@__PURE__*/
+  messageDesc(file_file_service, 19);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.CreateShareLinkRequest
+ */
+export type CreateShareLinkRequest = Message<"com.document.manager.backend.grpc.file_info.CreateShareLinkRequest"> & {
+  /**
+   * @generated from field: string file_uuid = 1;
+   */
+  fileUuid: string;
+
+  /**
+   * 0: never expires
+   *
+   * @generated from field: int32 expires_in_days = 2;
+   */
+  expiresInDays: number;
+
+  /**
+   * empty: no password
+   *
+   * @generated from field: string password = 3;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.CreateShareLinkRequest.
+ * Use `create(CreateShareLinkRequestSchema)` to create a new message.
+ */
+export const CreateShareLinkRequestSchema: GenMessage<CreateShareLinkRequest> = /*@__PURE__*/
+  messageDesc(file_file_service, 20);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.CreateShareLinkResponse
+ */
+export type CreateShareLinkResponse = Message<"com.document.manager.backend.grpc.file_info.CreateShareLinkResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+
+  /**
+   * @generated from field: com.document.manager.backend.grpc.file_info.ShareLinkInfo link = 3;
+   */
+  link?: ShareLinkInfo | undefined;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.CreateShareLinkResponse.
+ * Use `create(CreateShareLinkResponseSchema)` to create a new message.
+ */
+export const CreateShareLinkResponseSchema: GenMessage<CreateShareLinkResponse> = /*@__PURE__*/
+  messageDesc(file_file_service, 21);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.ListShareLinksResponse
+ */
+export type ListShareLinksResponse = Message<"com.document.manager.backend.grpc.file_info.ListShareLinksResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+
+  /**
+   * @generated from field: repeated com.document.manager.backend.grpc.file_info.ShareLinkInfo links = 3;
+   */
+  links: ShareLinkInfo[];
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.ListShareLinksResponse.
+ * Use `create(ListShareLinksResponseSchema)` to create a new message.
+ */
+export const ListShareLinksResponseSchema: GenMessage<ListShareLinksResponse> = /*@__PURE__*/
+  messageDesc(file_file_service, 22);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.UsageStatsRequest
+ */
+export type UsageStatsRequest = Message<"com.document.manager.backend.grpc.file_info.UsageStatsRequest"> & {
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.UsageStatsRequest.
+ * Use `create(UsageStatsRequestSchema)` to create a new message.
+ */
+export const UsageStatsRequestSchema: GenMessage<UsageStatsRequest> = /*@__PURE__*/
+  messageDesc(file_file_service, 23);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.UserUsage
+ */
+export type UserUsage = Message<"com.document.manager.backend.grpc.file_info.UserUsage"> & {
+  /**
+   * @generated from field: string username = 1;
+   */
+  username: string;
+
+  /**
+   * uploaded, outside the trash
+   *
+   * @generated from field: int64 files = 2;
+   */
+  files: bigint;
+
+  /**
+   * @generated from field: int64 bytes = 3;
+   */
+  bytes: bigint;
+
+  /**
+   * @generated from field: int64 trash_files = 4;
+   */
+  trashFiles: bigint;
+
+  /**
+   * @generated from field: int64 trash_bytes = 5;
+   */
+  trashBytes: bigint;
+
+  /**
+   * @generated from field: int64 folders = 6;
+   */
+  folders: bigint;
+
+  /**
+   * @generated from field: int64 share_links = 7;
+   */
+  shareLinks: bigint;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.UserUsage.
+ * Use `create(UserUsageSchema)` to create a new message.
+ */
+export const UserUsageSchema: GenMessage<UserUsage> = /*@__PURE__*/
+  messageDesc(file_file_service, 24);
+
+/**
+ * @generated from message com.document.manager.backend.grpc.file_info.UsageStatsResponse
+ */
+export type UsageStatsResponse = Message<"com.document.manager.backend.grpc.file_info.UsageStatsResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+
+  /**
+   * biggest first
+   *
+   * @generated from field: repeated com.document.manager.backend.grpc.file_info.UserUsage users = 3;
+   */
+  users: UserUsage[];
+
+  /**
+   * files and trash, all users
+   *
+   * @generated from field: int64 total_bytes = 4;
+   */
+  totalBytes: bigint;
+};
+
+/**
+ * Describes the message com.document.manager.backend.grpc.file_info.UsageStatsResponse.
+ * Use `create(UsageStatsResponseSchema)` to create a new message.
+ */
+export const UsageStatsResponseSchema: GenMessage<UsageStatsResponse> = /*@__PURE__*/
+  messageDesc(file_file_service, 25);
+
+/**
  * @generated from service com.document.manager.backend.grpc.file_info.FileService
  */
 export const FileService: GenService<{
@@ -753,6 +991,42 @@ export const FileService: GenService<{
     methodKind: "unary";
     input: typeof MoveRequestSchema;
     output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * Public links to a file (opened without an account at /s/<token>)
+   *
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.CreateShareLink
+   */
+  createShareLink: {
+    methodKind: "unary";
+    input: typeof CreateShareLinkRequestSchema;
+    output: typeof CreateShareLinkResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.ListShareLinks
+   */
+  listShareLinks: {
+    methodKind: "unary";
+    input: typeof FileRefSchema;
+    output: typeof ListShareLinksResponseSchema;
+  },
+  /**
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.RevokeShareLink
+   */
+  revokeShareLink: {
+    methodKind: "unary";
+    input: typeof FileRefSchema;
+    output: typeof FileOperationResponseSchema;
+  },
+  /**
+   * Admin only: storage used by each user
+   *
+   * @generated from rpc com.document.manager.backend.grpc.file_info.FileService.GetUsageStats
+   */
+  getUsageStats: {
+    methodKind: "unary";
+    input: typeof UsageStatsRequestSchema;
+    output: typeof UsageStatsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_file_service, 0);

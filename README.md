@@ -8,6 +8,9 @@ A modern file manager application built with React, TypeScript, and gRPC-web. Fe
 - **Debounced search (300ms)** — reduces unnecessary requests while typing.
 - **Cursor-based pagination / Infinite scroll** — frontend passes the last file UUID (cursor) + limit; backend returns the next page and `has_more`.
 - **Accurate totals** — `GetFileCounts` RPC returns counts for `total`, `images`, and `documents` (supports search).
+- **Folders and trash** — folders with breadcrumb and move; deleted items can be restored for 30 days.
+- **Public share links** — `/s/<token>` opens a file without an account (preview, download, optional password and expiry). Only `/api/public/` of the backend REST API is published, rate-limited by nginx.
+- **Admin page** — storage used by each user, for the `admin` role.
 - **Responsive UI** — mobile-first infinite scroll + "Load more" fallback for accessibility.
 - **Optimistic cache updates & cache invalidation** — counts and lists refresh after upload/delete/rename.
 

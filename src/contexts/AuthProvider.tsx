@@ -11,6 +11,7 @@ import { AuthContext } from "./AuthContext";
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [username, setUsername] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -27,6 +28,8 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
           (keycloak.tokenParsed?.preferred_username as string | undefined) ??
             null,
         );
+        // Display only: the backend checks the role on every admin call
+        setIsAdmin(keycloak.hasRealmRole("admin"));
       })
       .catch((error: unknown) => console.error("Keycloak init failed", error))
       .finally(() => setIsLoading(false));
@@ -38,8 +41,8 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   }, []);
 
   const contextValue = useMemo(
-    () => ({ isAuthenticated, username, logout, isLoading }),
-    [isAuthenticated, username, isLoading, logout],
+    () => ({ isAuthenticated, username, isAdmin, logout, isLoading }),
+    [isAuthenticated, username, isAdmin, isLoading, logout],
   );
 
   return (

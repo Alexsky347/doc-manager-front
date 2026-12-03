@@ -15,7 +15,13 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/backend": {
+      // Public share links (REST, no account)
+    "/api/public": {
+      target: process.env.VITE_BACKEND_SERVER || "http://localhost:8080",
+      changeOrigin: true,
+      secure: false,
+    },
+    "/backend": {
         target: process.env.VITE_ENVOY_PROXY || "http://localhost:8081",
         changeOrigin: true,
         secure: false,
