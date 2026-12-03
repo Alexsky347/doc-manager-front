@@ -6,6 +6,7 @@ export interface FileData {
   last_modified: number;
   file_url: string;
   deleted_at: number; // milliseconds, 0 when not in the trash
+  folder_uuid: string; // empty at the root
 }
 
 export interface FileListResponse {
@@ -15,4 +16,12 @@ export interface FileListResponse {
 export interface DeleteFileResponse {
   success: boolean;
   message?: string;
+}
+
+export interface FolderData {
+  uuid: string;
+  name: string;
+  parent_uuid: string; // empty at the root
+  created_at: number;
+  deleted_at: number; // milliseconds, 0 when not in the trash
 }

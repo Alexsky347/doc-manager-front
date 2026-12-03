@@ -1,5 +1,5 @@
 import { FileService } from "@/generated/file_service_pb";
-import type { FileData } from "@/types/file";
+import type { FileData, FolderData } from "@/types/file";
 import { getValidToken, keycloak } from "@/lib/keycloak";
 import {
   Code,
@@ -31,6 +31,30 @@ const transport = createGrpcWebTransport({
 
 const getClient = () => createClient(FileService, transport);
 
+const toFolderData = (folder: {
+  uuid: string;
+  name: string;
+  parentUuid: string;
+  createdAt: bigint;
+  deletedAt: bigint;
+}): FolderData => ({
+  uuid: folder.uuid,
+  name: folder.name,
+  parent_uuid: folder.parentUuid,
+  created_at: Number(folder.createdAt),
+  deleted_at: Number(folder.deletedAt),
+});
+
+type OperationResult = { success: boolean; message: string };
+
+const operation = async (call: Promise<OperationResult>): Promise<OperationResult> => {
+  const response = await call;
+  if (!response.success) {
+    throw new Error(response.message || "Operation failed");
+  }
+  return { success: response.success, message: response.message };
+};
+
 // Presigned URLs point to the storage address the backend signed for. The browser
 // reaches it through the same-origin /file-uploads proxy (Vite in dev, nginx in
 // the container), which forwards to that address with its Host header, so the
@@ -48,8 +72,9 @@ export const fileApi = {
       lastUuid?: string;
       limit?: number;
       trash?: boolean;
+      folderUuid?: string;
     } = {},
-  ): Promise<{ files: FileData[]; hasMore: boolean }> => {
+  ): Promise<{ files: FileData[]; hasMore: boolean; folders: FolderData[]; path: FolderData[] }> => {
     const client = getClient();
     const response = await client.listUserFiles(
       {
@@ -58,6 +83,7 @@ export const fileApi = {
         lastUuid: params.lastUuid || "",
         limit: params.limit || 20,
         trash: params.trash ?? false,
+        folderUuid: params.folderUuid || "",
       },
     );
 
@@ -69,11 +95,14 @@ export const fileApi = {
       last_modified: Number(f.lastModified),
       file_url: toSameOrigin(f.fileUrl),
       deleted_at: Number(f.deletedAt),
+      folder_uuid: f.folderUuid,
     }));
 
     return {
       files,
       hasMore: response.hasMore,
+      folders: response.folders.map(toFolderData),
+      path: response.path.map(toFolderData),
     };
   },
 
@@ -93,7 +122,7 @@ export const fileApi = {
     };
   },
 
-  uploadFile: async (file: File): Promise<FileData> => {
+  uploadFile: async ({ file, folderUuid }: { file: File; folderUuid: string }): Promise<FileData> => {
     // 1. The backend signs a PUT URL for this exact name, size and type
     const client = getClient();
     const ticket = await client.createUploadUrl(
@@ -101,6 +130,7 @@ export const fileApi = {
         filename: file.name,
         size: BigInt(file.size),
         contentType: file.type || "application/octet-stream",
+        folderUuid,
       },
     );
 
@@ -134,6 +164,7 @@ export const fileApi = {
       last_modified: Date.now(),
       file_url: "",
       deleted_at: 0,
+      folder_uuid: folderUuid,
     };
   },
 
@@ -146,6 +177,31 @@ export const fileApi = {
     );
     return { success: response.success, message: response.message };
   },
+
+  createFolder: async ({ name, parentUuid }: { name: string; parentUuid: string }): Promise<FolderData> => {
+    const response = await getClient().createFolder({ name, parentUuid });
+    if (!response.success || !response.folder) {
+      throw new Error(response.message || "Could not create the folder");
+    }
+    return toFolderData(response.folder);
+  },
+
+  renameFolder: ({ uuid, name }: { uuid: string; name: string }) =>
+    operation(getClient().renameFolder({ uuid, name })),
+
+  // Moves the folder and everything in it to the trash
+  deleteFolder: (uuid: string) => operation(getClient().deleteFolder({ uuid })),
+
+  restoreFolder: (uuid: string) => operation(getClient().restoreFolder({ uuid })),
+
+  purgeFolder: (uuid: string) => operation(getClient().purgeFolder({ uuid })),
+
+  // folderUuid empty: the root
+  moveFile: ({ uuid, folderUuid }: { uuid: string; folderUuid: string }) =>
+    operation(getClient().moveFile({ uuid, folderUuid })),
+
+  moveFolder: ({ uuid, folderUuid }: { uuid: string; folderUuid: string }) =>
+    operation(getClient().moveFolder({ uuid, folderUuid })),
 
   restoreFile: async (uuid: string): Promise<{ success: boolean; message: string }> => {
     const response = await getClient().restoreFile({ uuid });
